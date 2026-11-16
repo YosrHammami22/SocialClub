@@ -114,10 +114,16 @@ attendee being viewed (event's guest list, or their detail screen).
   Retrofit/RandomUser DTOs; Firestore's own `toObject()`/`toObjects()` for
   Firestore DTOs (which require a no-arg constructor, hence default values
   on every Firestore DTO field).
-- Logging: an injected `Logger` interface (`AndroidLogger` in production,
-  `FakeLogger` in tests) — never a static `AppLog` object directly in a
-  class under test; this was a deliberate refactor after a static logger
-  caused "Log not mocked" crashes in JVM unit tests.
+- Logging: an injected `Logger` interface (`TimberLogger` in production,
+  `FakeLogger` in tests) — never a static logger (`Timber`, `android.util.Log`)
+  called directly in a class under test; this was a deliberate refactor after
+  a static logger caused "Log not mocked" crashes in JVM unit tests.
+  **Timber sits behind the interface**, used only inside `TimberLogger`
+  (fixed tag `So_Social`, else every log would be tagged `TimberLogger`).
+  The debug/release switch is **which Trees are planted** in
+  `SocialClubApp.onCreate()` (`DebugTree` in debug, none in release, so
+  release logs are dropped) — not `BuildConfig.DEBUG` checks in the logger.
+  A crash-reporting Tree for release is the planned follow-up.
 - min SDK 26, target SDK 34, compile SDK 37.
 
 ## Design system (`ui/theme/`, `ui/components/`)
