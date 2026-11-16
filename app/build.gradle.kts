@@ -7,6 +7,7 @@ plugins {
     // 2. Apply KAPT (required for Hilt)
     id("kotlinx-serialization")
     id("com.google.gms.google-services")
+    id("com.google.firebase.crashlytics")
     alias(libs.plugins.kotlin.compose)
 }
 val versionMajor = 1
@@ -91,6 +92,7 @@ dependencies {
     // Add Firestore and Auth (versions are managed by the BoM)
     implementation(libs.firebase.firestore)
     implementation(libs.firebase.auth)
+    implementation(libs.firebase.crashlytics)
     // Timber: backs the Logger interface; trees are planted once in SocialClubApp
     implementation(libs.timber)
     testImplementation(libs.junit)
