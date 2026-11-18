@@ -43,6 +43,9 @@ AuthRepositoryImpl ──recordException (else branch only)───────
 | `AuthRepositoryImpl` | `recordException()` only in the `else` branch of `toAuthException()` and `toSignInException()`. | AC1, AC2. Every named branch is an expected outcome the UI already handles (C2, AC3, AC4). |
 | Network errors | Recognised as `FirebaseNetworkException`, not `IOException`. | Firebase's network error doesn't extend `IOException`; catching `IOException` would report real network failures as bugs (AC3). |
 | Cancellation | Handled by `runSuspendCatching`, which rethrows it before the mapping runs. | AC5. No extra code in the repository. |
+| User ID on sign-in | `AuthRepositoryImpl.signIn()` and `AuthRepositoryImpl.createAccount()` call `setUserId(uid)` on success, with the Firebase Auth UID returned by the data source. Never the email. | AC8, C3. The repository is the only place that receives the UID right when the session opens. Account creation counts: Firebase also signs the new user in. |
+| User ID on account deletion | `AuthRepositoryImpl.deleteCurrentAccount()` calls `setUserId(null)` on success only. | AC8. Used as the rollback of a failed account creation: reports must not stay linked to a deleted account. If the deletion fails, the account still exists, so the UID is kept. **Trade-off:** if `linkAuthUid` fails, the UID is set then cleared a moment later. |
+| User ID on sign-out | `setUserId(null)` in `AuthRepositoryImpl.logout()` (with the session clear, **before** `signOut()`) and in `AuthRepositoryImpl.signOut()`. | AC8. `signOut()` is also called alone when `SignInUseCase` rejects a mismatched account; without it, later reports would stay linked to that refused account. |
 
 ---
 
@@ -62,7 +65,8 @@ AuthRepositoryImpl ──recordException (else branch only)───────
 | Manifest | `firebase_crashlytics_collection_enabled = false`. | Collection off until the app turns it on (C1, AC6). |
 | `SocialClubApp.onCreate()` | `setCollectionEnabled(!BuildConfig.DEBUG)`. | AC6. Temporary: a `TODO` says it must become the user's consent (spec Q3). |
 | `SocialClubApp.onCreate()` | `setCustomKey("build_type", BuildConfig.BUILD_TYPE)`. | AC7. |
-| `ErrorMonitor` in `SocialClubApp` | **Field** injection (`@Inject lateinit var`). | Android builds the `Application` itself, so constructor injection is impossible (same exception as `MainActivity`). |
+| `SocialClubApp.onCreate()` | `authRepository.currentUserUid()?.let { errorMonitor.setUserId(it) }`. | AC8. A user still signed in from a previous launch goes through no sign-in. The Crashlytics docs don't say whether the user ID is kept between launches, so it is set again on every start. Nothing is sent when nobody is signed in. |
+| `ErrorMonitor`, `AuthRepository` in `SocialClubApp` | **Field** injection (`@Inject lateinit var`). | Android builds the `Application` itself, so constructor injection is impossible (same exception as `MainActivity`). |
 
 ### Alternatives considered
 
@@ -70,6 +74,7 @@ AuthRepositoryImpl ──recordException (else branch only)───────
 |---|---|
 | Explicit `try/catch` blocks in the repository (`CancellationException` → `IOException` → `Exception`) | `runSuspendCatching` already rethrows cancellation, and `IOException` misses Firebase's network error (see Data). Reporting from the mapping's `else` branch gives the same result with no new code path. |
 | Calling `FirebaseCrashlytics.getInstance()` directly where errors happen | Callers would depend on Firebase and couldn't be unit-tested with a mock. |
+| One Firebase auth state listener in the data layer calling `setUserId` on every change (AC8) | Would replace the calls spread over `signIn`, `createAccount`, `signOut`, `logout`, `deleteCurrentAccount` and `onCreate()` with a single place, but is a bigger change and a new mechanism to test. Kept as a possible refactor. |
 
 ---
 
@@ -84,4 +89,4 @@ AuthRepositoryImpl ──recordException (else branch only)───────
 | AC5 | `runSuspendCatching` rethrows cancellation before the mapping |
 | AC6 | Manifest flag + `setCollectionEnabled(!BuildConfig.DEBUG)` |
 | AC7 | `setCustomKey("build_type", BuildConfig.BUILD_TYPE)` |
-| AC8 | **Not implemented:** `ErrorMonitor.setUserId()` exists but has no caller |
+| AC8 | `setUserId(uid)` on sign-in and account creation success, and at app start for an existing session; `setUserId(null)` in `logout()`, `signOut()` and on `deleteCurrentAccount()` success |

@@ -25,15 +25,24 @@ class AuthRepositoryImpl @Inject constructor(
         return runSuspendCatching {
             remoteDataSource.createAccount(email, password)
         }.recoverCatching { throw it.toAuthException() }
+            // Firebase signs the new user in, so reports are linked to them from now on (monitoring AC8).
+            .onSuccess { uid -> errorMonitor.setUserId(uid) }
     }
 
     override suspend fun signIn(email: String, password: String): Result<String> {
         return runSuspendCatching {
             remoteDataSource.signIn(email, password)
         }.recoverCatching { throw it.toSignInException() }
+            // The Auth UID, never the email: reports must not carry personal data (monitoring AC8, C3).
+            .onSuccess { uid -> errorMonitor.setUserId(uid) }
     }
 
-    override fun signOut() = remoteDataSource.signOut()
+    // Also cleared here, not only in logout(): SignInUseCase calls signOut() alone when it rejects
+    // a mismatched account, and later reports must not stay linked to that account (monitoring AC8).
+    override fun signOut() {
+        errorMonitor.setUserId(null)
+        remoteDataSource.signOut()
+    }
 
     /*
     The order is the point (plan.md, locked by AuthRepositoryImplTest):
@@ -45,6 +54,8 @@ class AuthRepositoryImpl @Inject constructor(
     override suspend fun logout() {
         logoutFlag.markDeliberate()
         sessionManager.clear()
+        // With step 2: the user's identity is dropped before signOut(), like the rest of their data.
+        errorMonitor.setUserId(null)
         remoteDataSource.signOut()
     }
 
@@ -54,6 +65,9 @@ class AuthRepositoryImpl @Inject constructor(
         return runSuspendCatching {
             remoteDataSource.deleteCurrentAccount()
         }
+            // Used as the rollback of a failed account creation: reports must not stay linked to an
+            // account that no longer exists (monitoring AC8).
+            .onSuccess { errorMonitor.setUserId(null) }
     }
 
     /*

@@ -14,6 +14,7 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import io.mockk.verify
+import io.mockk.verifyOrder
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -111,6 +112,85 @@ class AuthRepositoryImplTest {
 
         assertTrue(result.exceptionOrNull() is AuthException.Network)
         verify(exactly = 0) { errorMonitor.recordException(any()) }
+    }
+
+    // --- AC8: reports are linked to the Auth UID, never the email ---
+
+    @Test
+    fun `when sign-in succeeds, the Auth UID is set as the user ID, not the email`() = runTest {
+        coEvery { remoteDataSource.signIn(any(), any()) } returns "uid-alice"
+
+        repository.signIn("alice@example.com", "Secret123!")
+
+        verify(exactly = 1) { errorMonitor.setUserId("uid-alice") }
+        verify(exactly = 0) { errorMonitor.setUserId("alice@example.com") }
+    }
+
+    @Test
+    fun `when sign-in fails, no user ID is set`() = runTest {
+        coEvery { remoteDataSource.signIn(any(), any()) } throws IllegalStateException("boom")
+
+        repository.signIn("alice@example.com", "Secret123!")
+
+        verify(exactly = 0) { errorMonitor.setUserId(any()) }
+    }
+
+    @Test
+    fun `when account creation succeeds, the Auth UID is set as the user ID, not the email`() = runTest {
+        coEvery { remoteDataSource.createAccount(any(), any()) } returns "uid-alice"
+
+        repository.createAccount("alice@example.com", "Secret123!")
+
+        verify(exactly = 1) { errorMonitor.setUserId("uid-alice") }
+        verify(exactly = 0) { errorMonitor.setUserId("alice@example.com") }
+    }
+
+    @Test
+    fun `when account creation fails, no user ID is set`() = runTest {
+        coEvery { remoteDataSource.createAccount(any(), any()) } throws IllegalStateException("boom")
+
+        repository.createAccount("alice@example.com", "Secret123!")
+
+        verify(exactly = 0) { errorMonitor.setUserId(any()) }
+    }
+
+    @Test
+    fun `when the account is deleted, the user ID is cleared`() = runTest {
+        coEvery { remoteDataSource.deleteCurrentAccount() } returns Unit
+
+        repository.deleteCurrentAccount()
+
+        verify(exactly = 1) { errorMonitor.setUserId(null) }
+    }
+
+    @Test
+    fun `when account deletion fails, the user ID is kept`() = runTest {
+        coEvery { remoteDataSource.deleteCurrentAccount() } throws IllegalStateException("boom")
+
+        repository.deleteCurrentAccount()
+
+        verify(exactly = 0) { errorMonitor.setUserId(any()) }
+    }
+
+    @Test
+    fun `when logging out, the user ID is cleared before signOut`() = runTest {
+        every { remoteDataSource.signOut() } returns Unit
+
+        repository.logout()
+
+        verifyOrder {
+            errorMonitor.setUserId(null)
+            remoteDataSource.signOut()
+        }
+    }
+
+    @Test
+    fun `when signOut is called alone, the user ID is cleared`() {
+        every { remoteDataSource.signOut() } returns Unit
+
+        repository.signOut()
+
+        verify(exactly = 1) { errorMonitor.setUserId(null) }
     }
 
     /*

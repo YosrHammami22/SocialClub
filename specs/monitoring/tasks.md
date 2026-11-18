@@ -72,9 +72,15 @@ For **each** open task, in order:
 - [ ] **T11 · App · AC7**
   The `build_type` custom key is set at startup. Same open point as T10 (both live in `onCreate()`).
 
-## Open — not implemented
+## Done — AC8
 
-- [ ] **T12 · AC8**
-  Link reports to the signed-in user's **Firebase Auth UID** (never the email) with `ErrorMonitor.setUserId()`,
-  and clear it on logout (`setUserId(null)`). Where to call it (sign-in success, app start with an existing
-  session, `AuthRepositoryImpl.logout()`) must be added to `plan.md` first.
+- [x] **T12 · Data · AC8**
+  `AuthRepositoryImpl`: `setUserId(uid)` on `signIn()` / `createAccount()` success (never the email), nothing on
+  failure; `setUserId(null)` in `logout()` (before `signOut()`), in `signOut()`, and on `deleteCurrentAccount()`
+  success only.
+  Test: `data/repository/AuthRepositoryImplTest.kt` — the 8 `user ID` tests (`when sign-in succeeds, …`,
+  `when account creation succeeds, …`, `when logging out, the user ID is cleared before signOut`, …)
+
+- [x] **T13 · App · AC8**
+  `SocialClubApp.onCreate()`: `setUserId(uid)` when a user is already signed in at app start.
+  **No test:** same open point as T10 (logic in `onCreate()`).

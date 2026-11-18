@@ -2,6 +2,7 @@ package com.yosrhammami.socialclub
 
 import android.app.Application
 import com.yosrhammami.socialclub.domain.monitoring.ErrorMonitor
+import com.yosrhammami.socialclub.domain.repository.AuthRepository
 import dagger.hilt.android.HiltAndroidApp
 import timber.log.Timber
 import javax.inject.Inject
@@ -14,6 +15,9 @@ class SocialClubApp: Application() {
     // @Inject fields during super.onCreate(), so it's usable right after it.
     @Inject
     lateinit var errorMonitor: ErrorMonitor
+
+    @Inject
+    lateinit var authRepository: AuthRepository
 
     override fun onCreate() {
         super.onCreate()
@@ -31,5 +35,8 @@ class SocialClubApp: Application() {
         // Lets the dashboard filter reports by build type (e.g. a future
         // "staging" type) without guessing from the version name.
         errorMonitor.setCustomKey("build_type", BuildConfig.BUILD_TYPE)
+        // A user still signed in from a previous launch goes through no sign-in, so the UID is set
+        // here too: the docs don't guarantee Crashlytics keeps it between launches (monitoring AC8).
+        authRepository.currentUserUid()?.let { uid -> errorMonitor.setUserId(uid) }
     }
 }
