@@ -87,12 +87,19 @@ AuthRepositoryImpl ──recordException (else branch only)───────
 | `recordException` | **Never** called by the tree, even with a throwable. | AC10: reports are created only where an error is reported directly; a logged error would otherwise be reported twice. |
 | Planting | In release only, in `SocialClubApp.onCreate()` (T15). | AC9, AC11. `DebugTree` stays debug only. |
 
-### Open point: what the breadcrumb contains (not decided)
+### What the breadcrumb contains (AC12)
 
 Timber hands the tree a `message` that **already includes the throwable's stack trace** when one is logged
-(`logger.e("…", e)`). Sent as is, the exception's text goes into the breadcrumb: it could hold personal data
-(against C3) and fills Crashlytics' log buffer. The alternative is to send the original message only.
-Until decided, the tree sends Timber's `message` unchanged.
+(`logger.e("…", e)`). **Decided:** the message only. The tree cuts `message` at `t.toString()` (the first
+line of the stack trace) and trims the end.
+
+| Option | Rejected because |
+|---|---|
+| Send Timber's `message` as is | The exception's text could hold personal data (C3) and the stack trace fills Crashlytics' log buffer. |
+| Cut at `"\n" + t.toString()` | With an empty message, Timber sends the stack trace alone, with no leading newline: it would be sent whole. |
+
+**Trade-off:** a message that itself contains the exception (`logger.e("Failed: $e", e)`) is cut at that
+point. No log in the app does this today.
 
 ---
 
@@ -111,3 +118,4 @@ Until decided, the tree sends Timber's `message` unchanged.
 | AC9 | `CrashlyticsTree`: WARN / ERROR → `errorMonitor.log(message)`, planted in release |
 | AC10 | `CrashlyticsTree` never calls `recordException` |
 | AC11 | `CrashlyticsTree` ignores priorities below WARN; `DebugTree` planted in debug only |
+| AC12 | `CrashlyticsTree` sends `message` cut before `t.toString()` |

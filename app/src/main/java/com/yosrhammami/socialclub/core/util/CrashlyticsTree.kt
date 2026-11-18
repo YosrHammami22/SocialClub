@@ -18,6 +18,13 @@ class CrashlyticsTree(
 
     override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
         if (priority < Log.WARN) return
-        errorMonitor.log(message)
+        /*
+        Timber has already appended the throwable's stack trace to `message`; it starts with
+        t.toString(). Only the text before it is sent: the exception's own text could hold personal
+        data (C3, AC12). Cutting at t.toString() rather than "\n" + t.toString() also covers an empty
+        message, where Timber sends the stack trace alone: the breadcrumb is then empty, never the trace.
+         */
+        val breadcrumb = if (t == null) message else message.substringBefore(t.toString()).trimEnd()
+        errorMonitor.log(breadcrumb)
     }
 }

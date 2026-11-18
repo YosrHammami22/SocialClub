@@ -39,4 +39,12 @@ class CrashlyticsTreeTest {
 
         verify(exactly = 0) { errorMonitor.recordException(any()) }
     }
+
+    // AC12: Timber appends the stack trace to the message; the exception's text could hold personal data (C3).
+    @Test
+    fun `an ERROR log with a throwable sends only the message, without the stack trace`() {
+        tree.e(IllegalStateException("alice@example.com not found"), "Error signing in")
+
+        verify(exactly = 1) { errorMonitor.log("Error signing in") }
+    }
 }

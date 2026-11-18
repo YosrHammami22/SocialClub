@@ -105,26 +105,39 @@ in `SocialClubApp.onCreate()` (app start with an existing session).
 Tests: `data/repository/AuthRepositoryImplTest.kt` — the 8 `user ID` tests.
 **No test** for the call at app start.
 
-### AC9 — In release, logged warnings and errors travel with the next report ❌
+### AC9 — In release, logged warnings and errors travel with the next report ⚠️
 - **Given** the app runs a release build
 - **When** it logs a warning or an error
 - **Then** that message is kept as a breadcrumb and attached to the next crash or error report
 
-Decided in Q4. **Not implemented.**
+Implemented: `CrashlyticsTree`, planted in release in `SocialClubApp.onCreate()`.
+Test: `core/util/CrashlyticsTreeTest.kt` — `a WARN log is sent once to the error monitor as a breadcrumb`.
+**No test** for the release-only planting.
 
-### AC10 — Logging an error never creates a report by itself ❌
+### AC10 — Logging an error never creates a report by itself ✅
 - **Given** the app runs a release build
 - **When** it logs an error, even with an exception attached
 - **Then** no report is created by that log: only an error reported directly creates one
 
-Decided in Q4. **Not implemented.**
+Test: `core/util/CrashlyticsTreeTest.kt` — `an ERROR log with a throwable never records an exception`
 
-### AC11 — In release, debug and info logs are not sent ❌
+### AC11 — In release, debug and info logs are not sent ⚠️
 - **Given** the app runs a release build
 - **When** it logs a debug or info message
 - **Then** that message is not sent anywhere, not even as a breadcrumb
 
-Decided in Q4. **Not implemented.**
+Implemented: `CrashlyticsTree` drops everything below WARN; `DebugTree` is planted in debug only.
+Test: `core/util/CrashlyticsTreeTest.kt` — `a DEBUG log is not sent to the error monitor`.
+**No test** for INFO on its own (same filter as DEBUG), nor for the debug-only planting.
+
+### AC12 — A breadcrumb never carries the exception's details ✅
+- **Given** the app runs a release build
+- **When** it logs an error with an exception attached
+- **Then** the breadcrumb holds only the logged message, never the exception's text or stack trace (C3)
+
+Test: `core/util/CrashlyticsTreeTest.kt` — `an ERROR log with a throwable sends only the message, without the stack trace`
+
+> AC12 was added while implementing Q4: Timber appends the stack trace to the logged message.
 
 ---
 
@@ -179,7 +192,7 @@ logged errors also reach monitoring. **Not done yet.**
 **Decided:** in release only, a Crashlytics tree sends warning and error logs as breadcrumbs through
 `ErrorMonitor.log(message)` (AC9). It **never** calls `recordException`: `ErrorMonitor` stays the single
 entry point for reports, and they are created only where an error is reported directly (AC10). Debug and
-info logs are ignored (AC11).
+info logs are ignored (AC11). A breadcrumb holds the logged message only, never the stack trace (AC12).
 
 ---
 

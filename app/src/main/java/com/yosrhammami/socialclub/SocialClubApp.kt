@@ -1,6 +1,7 @@
 package com.yosrhammami.socialclub
 
 import android.app.Application
+import com.yosrhammami.socialclub.core.util.CrashlyticsTree
 import com.yosrhammami.socialclub.domain.monitoring.ErrorMonitor
 import com.yosrhammami.socialclub.domain.repository.AuthRepository
 import dagger.hilt.android.HiltAndroidApp
@@ -21,10 +22,12 @@ class SocialClubApp: Application() {
 
     override fun onCreate() {
         super.onCreate()
-        // The single debug/release switch for logging: in release no Tree is planted,
-        // so every Logger call is a no-op. A crash-reporting Tree could be planted here later.
+        // The single debug/release switch for logging: Logcat in debug; in release only warnings
+        // and errors leave the device, as breadcrumbs for the next report (monitoring AC9, AC11).
         if (BuildConfig.DEBUG) {
             Timber.plant(Timber.DebugTree())
+        } else {
+            Timber.plant(CrashlyticsTree(errorMonitor))
         }
 
         // The manifest turns collection off by default (opt-in), so nothing is
