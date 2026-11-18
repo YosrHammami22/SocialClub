@@ -93,15 +93,17 @@ Implemented in the Manifest (collection off) and in `SocialClubApp.onCreate()`. 
 
 Implemented in `SocialClubApp.onCreate()`. **No test.**
 
-### AC8 — Reports are linked to the user's account identifier, never their email ❌
+### AC8 — Reports are linked to the user's account identifier, never their email ⚠️
 - **Given** I am signed in
 - **When** a crash or an error is reported
 - **Then** the report carries my account identifier (C3), and never my email address
 - **When** I log out
 - **Then** later reports are no longer linked to me
 
-**Not implemented.** `ErrorMonitor.setUserId()` exists, but nothing calls it yet: today reports carry
-no user identifier at all (so no email either).
+Implemented in `AuthRepositoryImpl` (sign-in, account creation, logout, sign-out, account deletion) and
+in `SocialClubApp.onCreate()` (app start with an existing session).
+Tests: `data/repository/AuthRepositoryImplTest.kt` — the 8 `user ID` tests.
+**No test** for the call at app start.
 
 ---
 
