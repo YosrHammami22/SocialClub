@@ -10,13 +10,15 @@ import com.yosrhammami.socialclub.data.firestore.AuthRemoteDataSource
 import com.yosrhammami.socialclub.data.session.DeliberateLogoutFlag
 import com.yosrhammami.socialclub.data.session.SessionManager
 import com.yosrhammami.socialclub.domain.model.AuthException
+import com.yosrhammami.socialclub.domain.monitoring.ErrorMonitor
 import com.yosrhammami.socialclub.domain.repository.AuthRepository
 import javax.inject.Inject
 
 class AuthRepositoryImpl @Inject constructor(
     private val remoteDataSource: AuthRemoteDataSource,
     private val sessionManager: SessionManager,
-    private val logoutFlag: DeliberateLogoutFlag
+    private val logoutFlag: DeliberateLogoutFlag,
+    private val errorMonitor: ErrorMonitor
 ) : AuthRepository {
 
     override suspend fun createAccount(email: String, password: String): Result<String> {
@@ -54,13 +56,22 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 
+    /*
+    Only the `else` branch is reported to the ErrorMonitor: every named branch is an expected outcome
+    (user input, network, rate limit) that the UI already handles, so reporting it would bury real bugs
+    under noise. Cancellation never gets here: runSuspendCatching rethrows it before any mapping.
+    Network is FirebaseNetworkException, not IOException: Firebase's network error doesn't extend IOException.
+     */
     // WeakPassword is a subclass of InvalidCredentials in the Firebase SDK, so it must be checked first.
     private fun Throwable.toAuthException(): AuthException = when (this) {
         is FirebaseAuthWeakPasswordException -> AuthException.WeakPassword(this)
         is FirebaseAuthUserCollisionException -> AuthException.EmailAlreadyInUse(this)
         is FirebaseAuthInvalidCredentialsException -> AuthException.InvalidEmail(this)
         is FirebaseNetworkException -> AuthException.Network(this)
-        else -> AuthException.Unknown(this)
+        else -> {
+            errorMonitor.recordException(this)
+            AuthException.Unknown(this)
+        }
     }
 
     /*
@@ -71,6 +82,10 @@ class AuthRepositoryImpl @Inject constructor(
         is FirebaseAuthInvalidCredentialsException -> AuthException.InvalidCredentials(this)
         is FirebaseTooManyRequestsException -> AuthException.TooManyAttempts(this)
         is FirebaseNetworkException -> AuthException.Network(this)
-        else -> AuthException.SignInFailed(this)
+        // Same rule as toAuthException: only the unexpected case is reported.
+        else -> {
+            errorMonitor.recordException(this)
+            AuthException.SignInFailed(this)
+        }
     }
 }
