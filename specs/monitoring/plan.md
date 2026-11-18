@@ -78,6 +78,24 @@ AuthRepositoryImpl ──recordException (else branch only)───────
 
 ---
 
+## Logs as breadcrumbs (Q4)
+
+| Element | Decision | Why |
+|---|---|---|
+| `core/util/CrashlyticsTree` | A `Timber.Tree`, next to `TimberLogger`, taking `ErrorMonitor` in its constructor. | `ErrorMonitor` keeps Crashlytics out of the tree, so a JVM test can pass a mock (`CrashlyticsTreeTest`). Timber is extended here, not called: app code still logs through `Logger`. |
+| Priority filter | `priority < Log.WARN` → ignored; WARN and ERROR → `errorMonitor.log(message)`. | AC9, AC11. |
+| `recordException` | **Never** called by the tree, even with a throwable. | AC10: reports are created only where an error is reported directly; a logged error would otherwise be reported twice. |
+| Planting | In release only, in `SocialClubApp.onCreate()` (T15). | AC9, AC11. `DebugTree` stays debug only. |
+
+### Open point: what the breadcrumb contains (not decided)
+
+Timber hands the tree a `message` that **already includes the throwable's stack trace** when one is logged
+(`logger.e("…", e)`). Sent as is, the exception's text goes into the breadcrumb: it could hold personal data
+(against C3) and fills Crashlytics' log buffer. The alternative is to send the original message only.
+Until decided, the tree sends Timber's `message` unchanged.
+
+---
+
 ## Coverage
 
 | AC | Covered by |
@@ -90,3 +108,6 @@ AuthRepositoryImpl ──recordException (else branch only)───────
 | AC6 | Manifest flag + `setCollectionEnabled(!BuildConfig.DEBUG)` |
 | AC7 | `setCustomKey("build_type", BuildConfig.BUILD_TYPE)` |
 | AC8 | `setUserId(uid)` on sign-in and account creation success, and at app start for an existing session; `setUserId(null)` in `logout()`, `signOut()` and on `deleteCurrentAccount()` success |
+| AC9 | `CrashlyticsTree`: WARN / ERROR → `errorMonitor.log(message)`, planted in release |
+| AC10 | `CrashlyticsTree` never calls `recordException` |
+| AC11 | `CrashlyticsTree` ignores priorities below WARN; `DebugTree` planted in debug only |

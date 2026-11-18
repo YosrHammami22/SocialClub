@@ -105,6 +105,27 @@ in `SocialClubApp.onCreate()` (app start with an existing session).
 Tests: `data/repository/AuthRepositoryImplTest.kt` — the 8 `user ID` tests.
 **No test** for the call at app start.
 
+### AC9 — In release, logged warnings and errors travel with the next report ❌
+- **Given** the app runs a release build
+- **When** it logs a warning or an error
+- **Then** that message is kept as a breadcrumb and attached to the next crash or error report
+
+Decided in Q4. **Not implemented.**
+
+### AC10 — Logging an error never creates a report by itself ❌
+- **Given** the app runs a release build
+- **When** it logs an error, even with an exception attached
+- **Then** no report is created by that log: only an error reported directly creates one
+
+Decided in Q4. **Not implemented.**
+
+### AC11 — In release, debug and info logs are not sent ❌
+- **Given** the app runs a release build
+- **When** it logs a debug or info message
+- **Then** that message is not sent anywhere, not even as a breadcrumb
+
+Decided in Q4. **Not implemented.**
+
 ---
 
 ## Implementation
@@ -124,6 +145,8 @@ Test-first steps and open work: see [`tasks.md`](./tasks.md).
 | Collect in debug builds? | **No.** | Development crashes would pollute the production dashboard (AC6). |
 | Collect before the app decides? | **No**, collection is off in the Manifest. | Opt-in by default (C1); the user-consent step can then replace the build check (Q3). |
 | Identify the user how? | Account identifier only, never the email. | An email is personal data; the identifier is enough to group reports by user (C3). |
+| Send logs to monitoring? | **Yes, in release:** warnings and errors as breadcrumbs only (AC9); debug and info are dropped (AC11). | Breadcrumbs show what led to a report. Debug and info are too frequent to be useful there. |
+| Can a log create a report? | **No.** Reports are created only by reporting an error directly (AC10). | One entry point: an error both reported and logged would otherwise appear twice in the dashboard (C2). |
 
 ---
 
@@ -153,7 +176,10 @@ off explicitly, not just skip the call.
 The logging setup plants no tree in release builds. A Crashlytics tree for release was planned, so that
 logged errors also reach monitoring. **Not done yet.**
 
-**Not decided.**
+**Decided:** in release only, a Crashlytics tree sends warning and error logs as breadcrumbs through
+`ErrorMonitor.log(message)` (AC9). It **never** calls `recordException`: `ErrorMonitor` stays the single
+entry point for reports, and they are created only where an error is reported directly (AC10). Debug and
+info logs are ignored (AC11).
 
 ---
 

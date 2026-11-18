@@ -84,3 +84,15 @@ For **each** open task, in order:
 - [x] **T13 · App · AC8**
   `SocialClubApp.onCreate()`: `setUserId(uid)` when a user is already signed in at app start.
   **No test:** same open point as T10 (logic in `onCreate()`).
+
+## Open — logs as breadcrumbs (Q4)
+
+- [ ] **T14 · Core · AC9, AC10, AC11**
+  A Crashlytics Timber tree, injected with `ErrorMonitor`: WARN and ERROR → `errorMonitor.log(message)`;
+  DEBUG, INFO (and VERBOSE) → nothing; **never** `recordException`, even when an exception is attached.
+  Test: `core/util/CrashlyticsTreeTest.kt` (mocked `ErrorMonitor`). `plan.md` must say where the tree lives
+  and what `message` contains first.
+
+- [ ] **T15 · App · AC9, AC11**
+  `SocialClubApp.onCreate()` plants the tree in release only (`DebugTree` stays debug only).
+  **No test:** same open point as T10 (logic in `onCreate()`).
