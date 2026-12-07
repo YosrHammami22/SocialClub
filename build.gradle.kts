@@ -8,6 +8,7 @@ plugins {
     //  the serialization plugin
     alias(libs.plugins.kotlin.serialization)  version "1.9.0" apply false
     id("com.google.gms.google-services") version "4.5.0" apply false     // Add the dependency for the Google services Gradle plugin
+    id("com.google.firebase.crashlytics") version "3.0.8" apply false
 
 
 }

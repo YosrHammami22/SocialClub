@@ -1,5 +1,7 @@
 *.iml
 .gradle
+# Kotlin compiler daemon session files (Kotlin 2.x), machine-local
+.kotlin/
 /local.properties
 /.idea/caches
 /.idea/libraries
