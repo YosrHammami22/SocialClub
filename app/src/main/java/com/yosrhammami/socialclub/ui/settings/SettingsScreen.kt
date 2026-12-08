@@ -21,6 +21,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yosrhammami.socialclub.R
+import com.yosrhammami.socialclub.ui.components.AppNavigationBar
+import com.yosrhammami.socialclub.ui.components.AppNavigationBarItem
 import com.yosrhammami.socialclub.ui.components.AppPrimaryButton
 import com.yosrhammami.socialclub.ui.components.AppTopBar
 import com.yosrhammami.socialclub.ui.theme.SocialClubTheme
@@ -34,14 +36,14 @@ object SettingsTestTags {
 
 @Composable
 fun SettingsScreen(
-    onBackClick: () -> Unit,
-    viewModel: SettingsViewModel = hiltViewModel()
+    viewModel: SettingsViewModel = hiltViewModel(),
+    onNavigationItemClick: (AppNavigationBarItem) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     SettingsContent(
         uiState = uiState,
         onLogoutClick = viewModel::onLogoutClick,
-        onBackClick = onBackClick
+        onNavigationItemClick = onNavigationItemClick
     )
 }
 
@@ -50,19 +52,14 @@ fun SettingsContent(
     uiState: SettingsUiState,
     onLogoutClick: () -> Unit,
     modifier: Modifier = Modifier,
-    onBackClick: (() -> Unit)? = null
+    onNavigationItemClick: (AppNavigationBarItem) -> Unit = {}
 ) {
 
     val isLoggingOut = uiState is SettingsUiState.LoggingOut
     Column(modifier = modifier.fillMaxSize()) {
-        // Back is hidden while logging out: leaving Settings would destroy the ViewModel and
-        // cancel viewModelScope mid-logout, possibly between "clear session" and signOut().
-        // Passing null removes the button (AppTopBar's root-screen case), rather than disabling
-        // it: a greyed-out Back would still be focusable and announced by TalkBack.
-        AppTopBar(
-            title = stringResource(R.string.settings_title),
-            onBackClick = onBackClick.takeIf { !isLoggingOut }
-        )
+        // Title only, no Back button (AC8, revised): Settings is reached from the bottom bar like
+        // a top-level destination, and is left with the device's own Back.
+        AppTopBar(title = stringResource(R.string.settings_title))
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -91,6 +88,15 @@ fun SettingsContent(
                 )
             }
         }
+        // Removed (not disabled) while logging out (AC8): Home pops Settings, which would cancel
+        // viewModelScope mid-logout; inert tabs would still be focused and read by TalkBack.
+        // No Scaffold needed: NavigationBar pads itself for the system navigation bar.
+        if (!isLoggingOut) {
+            AppNavigationBar(
+                selectedItem = AppNavigationBarItem.Profile,
+                onItemClick = onNavigationItemClick
+            )
+        }
     }
 
 
@@ -101,7 +107,7 @@ fun SettingsContent(
 fun PreviewSettingsContentIdle() {
     SocialClubTheme(dynamicColor = false) {
         Surface(color = MaterialTheme.colorScheme.background) {
-            SettingsContent(uiState = SettingsUiState.Idle, onLogoutClick = {}, onBackClick = {})
+            SettingsContent(uiState = SettingsUiState.Idle, onLogoutClick = {})
         }
     }
 }
@@ -111,7 +117,7 @@ fun PreviewSettingsContentIdle() {
 fun PreviewSettingsContentLoggingOut() {
     SocialClubTheme(dynamicColor = false) {
         Surface(color = MaterialTheme.colorScheme.background) {
-            SettingsContent(uiState = SettingsUiState.LoggingOut, onLogoutClick = {}, onBackClick = {})
+            SettingsContent(uiState = SettingsUiState.LoggingOut, onLogoutClick = {})
         }
     }
 }

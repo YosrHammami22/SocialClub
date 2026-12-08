@@ -47,5 +47,9 @@
     <string name="settings_open">Settings</string>
     <string name="navigate_back">Back</string>
     <string name="event_attendees_title">Guests</string>
+    <!-- Bottom navigation bar -->
+    <string name="nav_home">Home</string>
+    <string name="nav_messages">Messages</string>
+    <string name="nav_profile">Profile</string>
     <string name="session_expired">Your session has expired. Please sign in again.</string>
 </resources>

@@ -62,9 +62,13 @@ Order is **inside-out**: domain (fastest, no Android) → data → presentation 
   `FirestoreModule.provideFirestoreSettings()` uses a memory-only cache.
   Test: `di/FirestoreSettingsTest.kt`
 
-- [x] **T12 · Presentation (UI) · AC8**
-  `SettingsContent` in `Idle`: the "Back" button is shown and calls `onBackClick`. In `LoggingOut`: no "Back" button.
-  Test: two new tests in `ui/settings/SettingsContentTest.kt` (existing T6 tests untouched)
+- [x] **T12 · Presentation (UI) · AC8 (revised)**
+  `SettingsContent` shows no "Back" button, in `Idle` and in `LoggingOut`; `SettingsScreen` and `AppNavHost` no longer pass `onBackClick`.
+  Test: `ui/settings/SettingsContentTest.kt`, the two earlier AC8 tests (Back shown in `Idle` / hidden in `LoggingOut`) replaced by one per state asserting no Back button (existing T6 tests untouched)
+
+- [ ] **T14 · Presentation (UI) · AC8**
+  `SettingsContent` in `Idle`: bottom bar shown with `Profile` selected; tapping `Home` calls `onNavigationItemClick(Home)`. In `LoggingOut`: no bottom bar. `AppNavHost` pops back to `AttendeeRoute` on `Home`.
+  Test: three new tests in `ui/settings/SettingsContentTest.kt` (existing tests untouched)
 
 - [x] **T13 · Navigation · AC9**
   After `navigateToAttendeeClearingBackStack(email)`, the attendee screen is the only screen on the back stack.

@@ -68,8 +68,9 @@ navigateToHomeClearingBackStack()  → Home is the only screen left           (A
 |---|---|---|
 | `SettingsViewModel` | Exposes `StateFlow<SettingsUiState>` with `Idle` and `LoggingOut`. A tap while `LoggingOut` is ignored. | AC1: button disabled + loader, no double logout. |
 | No "done" state | The ViewModel does **not** navigate. | Navigation to SignIn lives in one place (the auth observer) for every reason a user gets logged out. |
-| `SettingsContent` | Stateless composable `(uiState, onLogoutClick, onBackClick: (() -> Unit)? = null)`, with test tags `SettingsTestTags.LOGOUT_BUTTON` / `LOGOUT_LOADER`. | Testable UI without ViewModel or Hilt. `onBackClick` is optional so the existing T6 calls stay unchanged. |
-| Top bar | `AppTopBar` with the Settings title. Its back button gets `onBackClick` in `Idle` and `null` (no button) in `LoggingOut`. `AppNavHost` wires it to `popBackStack()`. | AC8: popping Settings destroys `SettingsViewModel`, cancelling `viewModelScope` mid-logout — possibly between `SessionManager.clear()` and `signOut()`, breaking the order above (AC5). |
+| `SettingsContent` | Stateless composable `(uiState, onLogoutClick)`, with test tags `SettingsTestTags.LOGOUT_BUTTON` / `LOGOUT_LOADER`. | Testable UI without ViewModel or Hilt. |
+| Top bar | `AppTopBar` with the Settings title only (`onBackClick` not passed, so no button), in every state. `SettingsScreen` takes no `onBackClick`. | AC8 (revised). Earlier version: a Back button in `Idle`, hidden in `LoggingOut`, because popping Settings destroys `SettingsViewModel` and cancels `viewModelScope` mid-logout, possibly between `SessionManager.clear()` and `signOut()` (AC5). With no button, that risk remains only through the device's Back (open question below). |
+| Bottom bar | `AppNavigationBar` at the bottom of `SettingsContent`'s `Column`, `Profile` selected, shown in `Idle` only (removed in `LoggingOut`). `SettingsContent`/`SettingsScreen` take `onNavigationItemClick: (AppNavigationBarItem) -> Unit = {}`. In `AppNavHost`: `Home` → `popBackStack<AttendeeRoute>(inclusive = false)`; `Profile` and `Messages` → nothing. | AC8: Home pops Settings, so it would cancel a logout in progress like the old Back button; hidden, not disabled, so TalkBack can't focus inert tabs. Pop rather than `navigate(AttendeeRoute)`: returns to the existing screen (no duplicate, no email to pass again). No `Scaffold`: the bar pads itself for the system navigation bar. |
 | Entry point | A settings icon on `AttendeeScreen` (the current attendee's screen, first screen after login) opens `SettingsRoute`. | Spec says "on the Settings screen" but not how to reach it; decided during Implement. |
 | `HomeViewModel` / `SignInViewModel` | Initial state: empty email (Home) and empty password (SignIn). | AC4. Two new tests added to the existing test classes; existing tests untouched. |
 
@@ -94,7 +95,7 @@ navigateToHomeClearingBackStack()  → Home is the only screen left           (A
 
 ### Open question (AC8 known gap)
 
-The system Back gesture can still pop Settings mid-logout. Options, not decided yet:
+The system Back gesture can still pop Settings mid-logout. Since AC8 was revised (no top Back button), it is the only way to leave Settings, so this matters more. Options, not decided yet:
 
 | Option | Trade-off |
 |---|---|
@@ -114,7 +115,7 @@ The system Back gesture can still pop Settings mid-logout. Options, not decided 
 | AC5 | Clearing order, `SessionManager.clear()`, Firestore memory-only cache, back stack clearing |
 | AC6 | `DeliberateLogoutFlag` + `AuthNavigationDecider` |
 | AC7 | `AuthNavigationDecider` (`wasLoggedIn`) |
-| AC8 | `SettingsContent` top bar (T12) |
+| AC8 | `SettingsContent` top bar, title only (T12, revised) |
 | AC9 | Back stack clearing on the way in (T13) |
 
 **Accepted trade-offs (AC9):** the "Get from API" demo is only reachable from Home, so it is out of reach once identified.
