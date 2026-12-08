@@ -42,14 +42,16 @@ import com.yosrhammami.socialclub.ui.util.toPlaceholderDrawable
 fun AttendeeScreen(
     viewModel: AttendeeViewModel = hiltViewModel(),
     onEventClick: (eventId: String) -> Unit,
-    onSettingsClick: () -> Unit
+    onSettingsClick: () -> Unit,
+    onNavigationItemClick: (AppNavigationBarItem) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     AttendeeContent(
         uiState = uiState,
         onEventClick = onEventClick,
-        onSettingsClick = onSettingsClick
+        onSettingsClick = onSettingsClick,
+        onNavigationItemClick = onNavigationItemClick
     )
 }
 
@@ -60,12 +62,16 @@ fun AttendeeScreen(
 fun AttendeeContent(
     uiState: AttendeeUiState,
     onEventClick: (eventId: String) -> Unit,
-    onSettingsClick: () -> Unit
+    onSettingsClick: () -> Unit,
+    onNavigationItemClick: (AppNavigationBarItem) -> Unit = {}
 ) {
     Scaffold(
         bottomBar = {
-            // No navigation yet: the bar is only displayed in this step.
-            AppNavigationBar(selectedItem = AppNavigationBarItem.Home, onItemClick = {})
+            // The screen only reports which item was tapped; the NavHost decides where it goes.
+            AppNavigationBar(
+                selectedItem = AppNavigationBarItem.Home,
+                onItemClick = onNavigationItemClick
+            )
         }
         // Default contentWindowInsets (system bars): innerPadding.top is the real status bar
         // height, so the header clears it on any device, unlike a fixed dp value. The bottom
@@ -125,8 +131,8 @@ fun AttendeeHeader(
         verticalAlignment = Alignment.CenterVertically,
 
     ) {
-        TitleText(text = "Hello, ${attendee.fullName.substringBefore(" ")}")
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        TitleText(modifier = Modifier.padding(top= Spacing.xs), text = "Hello, ${attendee.fullName.substringBefore(" ")}")
+       /* Row(verticalAlignment = Alignment.CenterVertically) {
             // Entry point to Settings (and so to Logout). The avatar is the button, so it carries
             // the "Settings" name: TalkBack announces "Settings, button" with a photo or initials.
             AppAvatar(
@@ -135,7 +141,7 @@ fun AttendeeHeader(
                 onClick = onSettingsClick,
                 contentDescription = stringResource(R.string.settings_open)
             )
-        }
+        }*/
     }
 }
 

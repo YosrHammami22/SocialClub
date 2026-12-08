@@ -74,16 +74,22 @@
 > AC7 was discovered while writing the tests (Step 5), not during Clarify.
 > When implementation exposes a gap, the spec is updated first.
 
-### AC8 — Settings can't be left from its Back button while logging out
+### AC8 — Settings has no Back button of its own
 - **Given** I am on the Settings screen
-- **When** no logout is in progress
-- **Then** a **Back** button is shown at the top of the screen and returns to the previous screen
+- **Then** its top bar shows the title only, with no **Back** button, whether or not a logout is in progress
+- **And** a bottom bar is shown with **Profile** selected; I leave Settings with its **Home** tab
+  (back to my attendee screen) or with the device's own Back
 - **When** I have tapped **Logout** and it is still in progress
-- **Then** that **Back** button is not shown
+- **Then** the bottom bar is not shown
 
-> Why: leaving Settings mid-logout could stop the logout halfway, before it finishes.
-> AC8 was discovered when the top bar was added to Settings, after Implement.
-> **Known gap:** the device's own Back gesture is not covered yet; it needs its own decision.
+> Why: Settings is reached from the bottom bar's Profile tab (and the avatar), like a top-level
+> destination, so it has no Back arrow of its own. The bar is hidden during logout for the same
+> reason the Back button used to be: leaving Settings mid-logout could stop it halfway. Hidden
+> rather than disabled, so TalkBack can't land on tabs that do nothing.
+> History: AC8 first showed a Back button and hid it during logout, so it could not stop a logout
+> halfway. That button was removed on request; the risk now sits entirely with the device's Back.
+> **Known gap:** the device's own Back gesture can still leave Settings mid-logout; it needs its own
+> decision (see `plan.md`, "Open question").
 
 ### AC9 — Back on the attendee screen closes the app
 - **Given** I have just been identified (email only, email + password, or first-time password creation) and I am on my attendee screen

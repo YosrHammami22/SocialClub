@@ -25,6 +25,7 @@ import com.yosrhammami.socialclub.R
 import com.yosrhammami.socialclub.core.util.Logger
 import com.yosrhammami.socialclub.ui.chat.ChatScreen                       // ← NOUVEAU
 import com.yosrhammami.socialclub.ui.createPassword.CreatePasswordScreen
+import com.yosrhammami.socialclub.ui.components.AppNavigationBarItem
 import com.yosrhammami.socialclub.ui.currentAttendee.AttendeeScreen
 import com.yosrhammami.socialclub.ui.guestDetail.AttendeeDetailScreen
 import com.yosrhammami.socialclub.ui.guestList.EventAttendeesScreen
@@ -99,12 +100,33 @@ fun AppNavHost(
                     },
                     onSettingsClick = {
                         navController.navigate(SettingsRoute) { launchSingleTop = true }
+                    },
+                    onNavigationItemClick = { item ->
+                        // Exhaustive on purpose (no else): a new bar item won't compile until
+                        // it is handled here.
+                        when (item) {
+                            AppNavigationBarItem.Profile ->
+                                navController.navigate(SettingsRoute) { launchSingleTop = true }
+                            AppNavigationBarItem.Home, AppNavigationBarItem.Messages -> Unit // not wired yet
+                        }
                     }
                 )
             }
             composable<SettingsRoute> {
-                // Only Back is wired here: after logout, the auth observer above navigates.
-                SettingsScreen(onBackClick = { navController.popBackStack() })
+                // No Back button (AC8): the device's Back or the bar's Home tab leaves Settings,
+                // and after logout the auth observer above navigates.
+                SettingsScreen(
+                    onNavigationItemClick = { item ->
+                        when (item) {
+                            // Pop, not navigate(AttendeeRoute): returns to the existing screen,
+                            // with no duplicate on the stack and no email to pass again.
+                            AppNavigationBarItem.Home ->
+                                navController.popBackStack<AttendeeRoute>(inclusive = false)
+                            AppNavigationBarItem.Profile -> Unit // already on Settings
+                            AppNavigationBarItem.Messages -> Unit // not wired yet
+                        }
+                    }
+                )
             }
             composable<CreatePasswordRoute> {
                 CreatePasswordScreen(onAccountCreated = { email ->
