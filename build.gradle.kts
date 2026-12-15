@@ -9,6 +9,23 @@ plugins {
     alias(libs.plugins.kotlin.serialization)  version "1.9.0" apply false
     id("com.google.gms.google-services") version "4.5.0" apply false     // Add the dependency for the Google services Gradle plugin
     id("com.google.firebase.crashlytics") version "3.0.8" apply false
+    // Applied (not "apply false"): Spotless is configured once here, for the whole repo.
+    alias(libs.plugins.spotless)
 
 
+}
+
+// One root config covers every module (today only :app), so a future module split needs no change here.
+// ktlint reads its rules from the root .editorconfig.
+spotless {
+    kotlin {
+        target("**/*.kt")
+        targetExclude("**/build/**")
+        ktlint(libs.versions.ktlint.get())
+    }
+    kotlinGradle {
+        target("**/*.kts")
+        targetExclude("**/build/**")
+        ktlint(libs.versions.ktlint.get())
+    }
 }
