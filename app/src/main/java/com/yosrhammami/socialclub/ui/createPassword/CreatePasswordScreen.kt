@@ -59,7 +59,8 @@ fun CreatePasswordScreen(
         passwordError = passwordError,
         confirmPasswordError = confirmPasswordError,
         // Keep the spinner through Success so the button can't be tapped during the navigation frame.
-        isLoading = uiState is CreatePasswordUiState.Loading || uiState is CreatePasswordUiState.Success,
+        isLoading =
+            uiState is CreatePasswordUiState.Loading || uiState is CreatePasswordUiState.Success,
         errorMessage = (uiState as? CreatePasswordUiState.Error)?.message,
         onPasswordChange = viewModel::onPasswordChanged,
         onConfirmPasswordChange = viewModel::onConfirmPasswordChanged,
@@ -137,7 +138,7 @@ fun CreatePasswordContent(
                 text = errorMessage,
                 modifier = Modifier
                     .padding(bottom = Spacing.md)
-                    .semantics {liveRegion = LiveRegionMode.Polite}
+                    .semantics { liveRegion = LiveRegionMode.Polite }
             )
         }
 

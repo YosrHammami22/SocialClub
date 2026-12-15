@@ -1,0 +1,13 @@
+root = true
+
+# Unit test names are descriptive sentences in backticks and cannot be wrapped.
+# Only the back-ticked name is left out of the 100-char count; the rest of each test line
+# is still checked.
+[**/src/test/**.kt]
+ktlint_ignore_back_ticked_identifier = true
+[*.{kt,kts}]
+# Composables are named in PascalCase by convention (e.g. AppPrimaryButton).
+ktlint_function_naming_ignore_when_annotated_with = Composable
+ktlint_code_style = android_studio
+
+

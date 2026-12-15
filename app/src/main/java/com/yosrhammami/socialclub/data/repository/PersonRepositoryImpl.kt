@@ -8,22 +8,22 @@ import javax.inject.Inject
 
 class PersonRepositoryImpl @Inject constructor(
     private val apiService: RandomUserApiService,
-    private val logger: Logger          // <- injected, swappable
-): PersonRepository {
+    // <- injected, swappable
+    private val logger: Logger
+) : PersonRepository {
     // Simple in-memory cache of the last fetched list
     private var cachedPeople: List<Person> = emptyList()
 
     override suspend fun getPeople(count: Int): List<Person> {
         val response = apiService.getPeople(count)
         val people = response.results.map { it.toDomain() }
-        cachedPeople = people   // <- store the result for detail lookups
-        logger.i( "cachedPeople: ${cachedPeople.count()}")
+        cachedPeople = people // <- store the result for detail lookups
+        logger.i("cachedPeople: ${cachedPeople.count()}")
         return people
     }
 
     override suspend fun getPersonById(id: String): Person? {
-        logger.i( "cachedPeople: ${cachedPeople.count()} id: ${id}")
-        return cachedPeople.find { it.id == id }   // <- search the cache, no network call
+        logger.i("cachedPeople: ${cachedPeople.count()} id: $id")
+        return cachedPeople.find { it.id == id } // <- search the cache, no network call
     }
-
 }

@@ -43,7 +43,6 @@ fun EventAttendeesScreen(
         onBackClick = onBackClick,
         modifier = modifier.fillMaxSize()
     )
-
 }
 
 // Stateless — pure UI, takes state as a parameter, no ViewModel/Hilt involved
@@ -55,70 +54,70 @@ fun EventAttendeesContent(
     onBackClick: (() -> Unit)? = null
 ) {
     Column(modifier.fillMaxSize()) {
-    // Outside the Crossfade so the bar stays still while only the content below fades.
-    // The event name is only known once loaded; until then (or on error) a generic title.
-    AppTopBar(
-        title = (uiState as? EventAttendeesUiState.Success)?.eventName
-            ?: stringResource(R.string.event_attendees_title),
-        onBackClick = onBackClick
-    )
-    Crossfade(
-        targetState = uiState,
-        modifier = Modifier.weight(1f),
-        label = "state_transition"
-    ) {state ->
-        when (state) {
-            is EventAttendeesUiState.Loading -> {
-                Box(
-                    Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
-            }
-
-            is EventAttendeesUiState.Success -> {
-                Column(Modifier.fillMaxSize()) {
-                    // No separate header here: the event name is the top bar's title.
-                    HorizontalDivider()
-                    if (state.guestAttendees.isEmpty()) {
-                        Box(
-                            Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CaptionText("No other guests registered yet.")
-                        }
+        // Outside the Crossfade so the bar stays still while only the content below fades.
+        // The event name is only known once loaded; until then (or on error) a generic title.
+        AppTopBar(
+            title = (uiState as? EventAttendeesUiState.Success)?.eventName
+                ?: stringResource(R.string.event_attendees_title),
+            onBackClick = onBackClick
+        )
+        Crossfade(
+            targetState = uiState,
+            modifier = Modifier.weight(1f),
+            label = "state_transition"
+        ) { state ->
+            when (state) {
+                is EventAttendeesUiState.Loading -> {
+                    Box(
+                        Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
                     }
-                    else {
+                }
 
-                        LazyColumn(
-                            Modifier.fillMaxSize()
+                is EventAttendeesUiState.Success -> {
+                    Column(Modifier.fillMaxSize()) {
+                        // No separate header here: the event name is the top bar's title.
+                        HorizontalDivider()
+                        if (state.guestAttendees.isEmpty()) {
+                            Box(
+                                Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CaptionText("No other guests registered yet.")
+                            }
+                        } else {
+                            LazyColumn(
+                                Modifier.fillMaxSize()
 
-                        ) {
-                            items(items = state.guestAttendees,
-                                key = {it.id}) {guest ->
-                                GuestItem(
-                                    guest,
-                                    onGuestClick = {onGuestClick(guest.id)})
-                                HorizontalDivider(modifier = Modifier.padding(start = 84.dp))
+                            ) {
+                                items(
+                                    items = state.guestAttendees,
+                                    key = { it.id }
+                                ) { guest ->
+                                    GuestItem(
+                                        guest,
+                                        onGuestClick = { onGuestClick(guest.id) }
+                                    )
+                                    HorizontalDivider(modifier = Modifier.padding(start = 84.dp))
+                                }
                             }
                         }
                     }
                 }
-            }
 
-            is EventAttendeesUiState.Error -> {
-                Box(
-                    Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    ErrorText(text = "Error: ${state.message}")
+                is EventAttendeesUiState.Error -> {
+                    Box(
+                        Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        ErrorText(text = "Error: ${state.message}")
+                    }
                 }
             }
         }
     }
-    }
-
 }
 
 // Shared by the Success previews: realistic names + real photo URLs, plus one guest without
@@ -167,13 +166,17 @@ fun PreviewEventAttendeesLoading() {
 @ThemePreviews
 @Composable
 fun PreviewEventAttendeesSuccess() {
-    EventAttendeesPreviewContainer(EventAttendeesUiState.Success("Sunset Rooftop Mixer", previewGuests))
+    EventAttendeesPreviewContainer(
+        EventAttendeesUiState.Success("Sunset Rooftop Mixer", previewGuests)
+    )
 }
 
 @ThemePreviews
 @Composable
 fun PreviewEventAttendeesEmpty() {
-    EventAttendeesPreviewContainer(EventAttendeesUiState.Success("Sunset Rooftop Mixer", emptyList()))
+    EventAttendeesPreviewContainer(
+        EventAttendeesUiState.Success("Sunset Rooftop Mixer", emptyList())
+    )
 }
 
 @ThemePreviews

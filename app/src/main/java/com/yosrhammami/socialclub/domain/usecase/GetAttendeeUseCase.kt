@@ -6,8 +6,6 @@ import javax.inject.Inject
 
 class GetAttendeeUseCase @Inject constructor(private val attendeeRepository: AttendeeRepository) {
 
-    suspend operator fun invoke(personId: String): Attendee? {
-        return attendeeRepository.getAttendee(personId)
-    }
+    suspend operator fun invoke(personId: String): Attendee? =
+        attendeeRepository.getAttendee(personId)
 }
-

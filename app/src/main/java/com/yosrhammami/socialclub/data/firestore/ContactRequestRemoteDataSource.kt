@@ -3,15 +3,13 @@ package com.yosrhammami.socialclub.data.firestore
 import com.google.firebase.firestore.FirebaseFirestore
 import com.yosrhammami.socialclub.data.remote.ContactRequestDto
 import com.yosrhammami.socialclub.domain.model.pairIdOf
+import javax.inject.Inject
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
-import javax.inject.Inject
 
-class ContactRequestRemoteDataSource @Inject constructor(
-    private val firestore: FirebaseFirestore
-) {
+class ContactRequestRemoteDataSource @Inject constructor(private val firestore: FirebaseFirestore) {
 
     fun getContactRequest(
         senderAuthUid: String,
@@ -24,15 +22,15 @@ class ContactRequestRemoteDataSource @Inject constructor(
 
         val listener = firestore.collection("contactRequests")
             .document(id)
-            .addSnapshotListener {snapshot, error ->
+            .addSnapshotListener { snapshot, error ->
                 if (error != null) {
                     close(error)
                     return@addSnapshotListener
                 }
-                // This callback runs on Firestore's thread, outside the flow's coroutine: an exception
-                // thrown here (toObject() on a mistyped field, e.g. createdAt stored as a Timestamp)
-                // would crash the app, unreachable by any try/catch around collect. close(e) routes it
-                // into the flow instead, exactly like the listener error above.
+                // This callback runs on Firestore's thread, outside the flow's coroutine: an
+                // exception thrown here (toObject() on a mistyped field, e.g. createdAt stored as
+                // a Timestamp) would crash the app, unreachable by any try/catch around collect.
+                // close(e) routes it into the flow instead, exactly like the listener error above.
                 val dto = try {
                     snapshot?.toObject(ContactRequestDto::class.java)
                 } catch (e: Exception) {
@@ -42,7 +40,7 @@ class ContactRequestRemoteDataSource @Inject constructor(
                 trySend(dto)
             }
 
-        awaitClose {listener.remove()}
+        awaitClose { listener.remove() }
     }
 
     /*
@@ -68,9 +66,12 @@ class ContactRequestRemoteDataSource @Inject constructor(
         }.await()
         if (refusal != null) throw refusal
     }
-}/*
+}
+/*
 callbackFlow { } = builds a Flow from a listener (like addSnapshotListener).
 trySend(...) = sends a new value every time Firestore updates.
-awaitClose { listener.remove() } = this is the "tap turns off" part — removes the Firestore listener when nobody's watching anymore. New piece, but same tap idea from before.
-snapshot?.toObject(...) = null if no document exists (no request yet) — matches our ContactRequestDto? nullable design.
+awaitClose { listener.remove() } = this is the "tap turns off" part — removes the Firestore
+listener when nobody's watching anymore. New piece, but same tap idea from before.
+snapshot?.toObject(...) = null if no document exists (no request yet) — matches our
+ContactRequestDto? nullable design.
  */

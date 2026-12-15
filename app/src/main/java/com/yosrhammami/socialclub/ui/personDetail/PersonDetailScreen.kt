@@ -44,14 +44,13 @@ import com.yosrhammami.socialclub.ui.theme.preview.ThemePreviews
 import com.yosrhammami.socialclub.ui.util.toPlaceholderDrawable
 
 @Composable
-fun PersonDetailScreen(
-    personId: String,
-    viewModel: PersonDetailViewModel = hiltViewModel()
-) {/*
-    What LaunchedEffect(key) actually does: it runs its block once when the Composable first enters the screen, and then only runs again if the key changes
+fun PersonDetailScreen(personId: String, viewModel: PersonDetailViewModel = hiltViewModel()) {
+    /*
+    What LaunchedEffect(key) actually does: it runs its block once when the Composable first
+    enters the screen, and then only runs again if the key changes
      */
     LaunchedEffect(personId) {
-        viewModel.loadPerson(personId)              // <- you trigger loading explicitly
+        viewModel.loadPerson(personId) // <- you trigger loading explicitly
     }
     val uiState by viewModel.uiState.collectAsState()
     val icebreakerState by viewModel.icebreakerState.collectAsState()
@@ -71,7 +70,6 @@ fun PersonDetailContent(
     icebreakerState: IcebreakerUiState,
     onGenerateIcebreakerClick: () -> Unit
 ) {
-
     when (uiState) {
         is PersonDetailUiState.Loading -> {
             Box(
@@ -86,7 +84,7 @@ fun PersonDetailContent(
             PersonDetailContentSuccess(
                 person = uiState.person,
                 icebreakerState = icebreakerState,
-                onGenerateIcebreakerClick=onGenerateIcebreakerClick
+                onGenerateIcebreakerClick = onGenerateIcebreakerClick
             )
         }
 
@@ -173,22 +171,22 @@ fun PersonDetailContentSuccess(
 
             // Add spacing between the buttons
             Spacer(modifier = Modifier.height(Spacing.sm))
-            IcebreakerContent(uiState = icebreakerState, onGenerateIcebreakerClick = onGenerateIcebreakerClick)
+            IcebreakerContent(
+                uiState = icebreakerState,
+                onGenerateIcebreakerClick = onGenerateIcebreakerClick
+            )
         }
     }
 }
 
 @Composable
-fun IcebreakerContent(
-    uiState: IcebreakerUiState,
-    onGenerateIcebreakerClick: () -> Unit = {}
-) {
-
-    Button(onClick = {onGenerateIcebreakerClick()}) {
+fun IcebreakerContent(uiState: IcebreakerUiState, onGenerateIcebreakerClick: () -> Unit = {}) {
+    Button(onClick = { onGenerateIcebreakerClick() }) {
         Text("Generate icebreaker ✨")
     }
     when (uiState) {
-        is IcebreakerUiState.Idle -> { /* nothing shown */
+        is IcebreakerUiState.Idle -> {
+            /* nothing shown */
         }
 
         is IcebreakerUiState.Loading -> {
@@ -265,7 +263,8 @@ fun PersonDetailIcebreakerSuccessPreview() {
             PersonDetailContent(
                 uiState = PersonDetailUiState.Success(previewPerson),
                 icebreakerState = IcebreakerUiState.Success(
-                    "Ask Jane which Paris neighbourhood she'd send a first-time visitor to, and why."
+                    "Ask Jane which Paris neighbourhood she'd send a first-time visitor to, " +
+                        "and why."
                 ),
                 onGenerateIcebreakerClick = {}
             )

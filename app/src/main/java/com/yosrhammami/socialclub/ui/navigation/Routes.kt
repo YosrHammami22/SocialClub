@@ -35,7 +35,7 @@ object SettingsRoute
  */
 @Serializable
 data class ChatRoute(
-    val receiverUid: String,              // attendee.authUid, NOT attendeeId (the document id)
+    val receiverUid: String, // attendee.authUid, NOT attendeeId (the document id)
     val receiverName: String,
-    val receiverPhotoUrl: String? = null,
+    val receiverPhotoUrl: String? = null
 )

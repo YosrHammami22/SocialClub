@@ -27,7 +27,7 @@ import com.yosrhammami.socialclub.ui.theme.preview.ThemePreviews
 @Composable
 fun AppAvatar(
     modifier: Modifier = Modifier,
-    name: String="",
+    name: String = "",
     placeholder: Int = R.drawable.ic_avatar_neutral,
     photoUrl: String? = null,
     size: Dp = 48.dp,
@@ -56,7 +56,7 @@ fun AppAvatar(
         AsyncImage(
             model = photoUrl,
             contentDescription = null,
-            placeholder=painterResource(placeholder),
+            placeholder = painterResource(placeholder),
             contentScale = ContentScale.Crop,
             modifier = shapeModifier
         )
@@ -70,18 +70,25 @@ fun AppAvatar(
             // hide it so TalkBack reads "Settings, button", not "Settings, J, button".
             Text(
                 text = name.firstOrNull()?.uppercase() ?: "?",
-                modifier = if (contentDescription != null) Modifier.clearAndSetSemantics {} else Modifier,
+                modifier = if (contentDescription !=
+                    null
+                ) {
+                    Modifier.clearAndSetSemantics {}
+                } else {
+                    Modifier
+                },
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
         }
     }
 }
+
 @ThemePreviews
 @Composable
-fun PreviewAppAvatar(){
+fun PreviewAppAvatar() {
     SocialClubTheme {
-        AppAvatar(name="Test",placeholder=R.drawable.ic_avatar_neutral)
+        AppAvatar(name = "Test", placeholder = R.drawable.ic_avatar_neutral)
     }
 }
 

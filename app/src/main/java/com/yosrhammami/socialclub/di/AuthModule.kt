@@ -18,15 +18,11 @@ abstract class AuthModule {
 
     @Binds
     @Singleton
-    abstract fun bindAuthRepository(
-        impl: AuthRepositoryImpl
-    ): AuthRepository
+    abstract fun bindAuthRepository(impl: AuthRepositoryImpl): AuthRepository
 
     @Binds
     @Singleton
-    abstract fun bindAuthRemoteDataSource(
-        impl: AuthRemoteDataSourceImpl
-    ): AuthRemoteDataSource
+    abstract fun bindAuthRemoteDataSource(impl: AuthRemoteDataSourceImpl): AuthRemoteDataSource
 
     // @Provides can't live directly in an abstract @Binds module, hence the companion object.
     companion object {

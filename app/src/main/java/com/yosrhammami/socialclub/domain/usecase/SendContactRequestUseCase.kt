@@ -16,7 +16,9 @@ class SendContactRequestUseCase @Inject constructor(
         currentTime: Long = System.currentTimeMillis()
     ): Result<Unit> {
         if (senderId == receiverId) {
-            return Result.failure(IllegalArgumentException("Cannot send a contact request to yourself"))
+            return Result.failure(
+                IllegalArgumentException("Cannot send a contact request to yourself")
+            )
         }
         // pairIdOf() validates the uids with require(): turn that into a failed Result, so this
         // use case never throws for bad input.

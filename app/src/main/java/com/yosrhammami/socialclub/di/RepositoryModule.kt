@@ -12,11 +12,11 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
 
-    @Binds //used specifically when mapping an interface to its implementation. It must be an abstract class with an abstract fun, since Hilt generates the actual body.
-    @Singleton   // <- this line is what actually enforces "only one instance, ever"
+    // used specifically when mapping an interface to its implementation. It must be an abstract
+    // class with an abstract fun, since Hilt generates the actual body.
+    @Binds
+    @Singleton // <- this line is what actually enforces "only one instance, ever"
     abstract fun bindPersonRepository(
         impl: PersonRepositoryImpl
     ): PersonRepository
-
-
 }

@@ -5,11 +5,11 @@ import com.yosrhammami.socialclub.core.util.CrashlyticsTree
 import com.yosrhammami.socialclub.domain.monitoring.ErrorMonitor
 import com.yosrhammami.socialclub.domain.repository.AuthRepository
 import dagger.hilt.android.HiltAndroidApp
-import timber.log.Timber
 import javax.inject.Inject
+import timber.log.Timber
 
 @HiltAndroidApp
-class SocialClubApp: Application() {
+class SocialClubApp : Application() {
 
     // Field injection: Android constructs the Application itself, so (like
     // MainActivity) constructor injection isn't possible here. Hilt fills

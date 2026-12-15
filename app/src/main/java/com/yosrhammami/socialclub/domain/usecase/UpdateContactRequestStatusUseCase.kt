@@ -17,10 +17,14 @@ class UpdateContactRequestStatusUseCase @Inject constructor(
         status: ContactRequestStatus
     ): Result<Unit> {
         if (currentAuthUid == otherAuthUid) {
-            return Result.failure(IllegalArgumentException("Cannot send a contact request to yourself"))
+            return Result.failure(
+                IllegalArgumentException("Cannot send a contact request to yourself")
+            )
         }
         if (otherAuthUid.isEmpty() || currentAuthUid.isEmpty()) {
-            return Result.failure(IllegalArgumentException("Cannot send a contact request issues with empty id"))
+            return Result.failure(
+                IllegalArgumentException("Cannot send a contact request issues with empty id")
+            )
         }
         // respond() rejects PENDING too; checking here as well just saves a Firestore round trip.
         if (status == ContactRequestStatus.PENDING) {

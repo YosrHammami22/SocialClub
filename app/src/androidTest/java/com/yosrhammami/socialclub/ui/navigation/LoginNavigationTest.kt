@@ -25,6 +25,7 @@ class LoginNavigationTest {
     val composeRule = createComposeRule()
 
     @Serializable private object TestHomeRoute
+
     @Serializable private object TestSignInRoute
 
     private lateinit var navController: TestNavHostController
@@ -43,7 +44,7 @@ class LoginNavigationTest {
         }
 
         composeRule.runOnUiThread {
-            navController.navigate(TestSignInRoute)                                    // Home → SignIn
+            navController.navigate(TestSignInRoute) // Home → SignIn
             navController.navigateToAttendeeClearingBackStack("jane.doe@example.com") // signed in
         }
 

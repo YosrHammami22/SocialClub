@@ -64,15 +64,17 @@ fun AttendeeDetailScreen(
         uiState = uiState,
         onSendRequestClick = viewModel::onSendRequestClick,
         onRespondToRequest = viewModel::updateContactRequest,
-        // ← MODIFIÉ: the Message button only exists in Success + Accepted, so the attendee is loaded.
-        // authUid (not id): the conversation id is built from auth UIDs, like the ContactRequest id.
+        // ← MODIFIÉ: the Message button only exists in Success + Accepted, so the attendee is
+        // loaded.
+        // authUid (not id): the conversation id is built from auth UIDs, like the ContactRequest
+        // id.
         // Blank photoUrl → null, so the chat avatar falls back to initials.
         onMessageClick = {
             (uiState as? AttendeeDetailUiState.Success)?.guestAttendee?.let { attendee ->
                 onMessageClick(
                     attendee.authUid,
                     attendee.fullName,
-                    attendee.photoUrl.ifBlank { null },
+                    attendee.photoUrl.ifBlank { null }
                 )
             }
         },
@@ -265,7 +267,8 @@ private fun ContactActionButtons(
         ContactRequestButtonState.Accepted -> {
             // Messaging is only offered once both sides accepted: the contact request is the
             // consent gate, so the button simply doesn't exist in any other state (not disabled).
-            val messageDescription = stringResource(R.string.chat_message_button_description, guestName)
+            val messageDescription =
+                stringResource(R.string.chat_message_button_description, guestName)
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -308,7 +311,8 @@ fun AttendeeDetailSuccessPreview() {
                         fullName = "Jane Doe",
                         email = "jane@test.com",
                         photoUrl = "https://randomuser.me/api/portraits/women/44.jpg",
-                        prompt = "Android developer who loves hiking, board games, and building side projects on weekends.",
+                        prompt = "Android developer who loves hiking, board games, " +
+                            "and building side projects on weekends.",
                         tags = listOf("android", "hiking", "boardgames", "kotlin"),
                         age = 22
                     ),
@@ -336,7 +340,8 @@ fun AttendeeDetailAcceptedPreview() {
                         email = "lucas.bernard@example.com",
                         photoUrl = "https://randomuser.me/api/portraits/men/32.jpg",
                         age = 29,
-                        prompt = "Backend engineer by day, amateur jazz pianist by night. Ask me about sourdough.",
+                        prompt = "Backend engineer by day, amateur jazz pianist by night. " +
+                            "Ask me about sourdough.",
                         tags = listOf("kotlin", "jazz", "cooking"),
                         authUid = "lucasAuthUid123"
                     ),

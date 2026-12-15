@@ -28,34 +28,37 @@ class SendMessageUseCaseTest {
     }
 
     @Test
-    fun `given blank text when sending then EmptyMessage is returned and the repository is never called`() = runTest {
-        val result = useCase(receiverUid = "uidB", text = "   ")
+    fun `given blank text when sending then EmptyMessage is returned and the repository is never called`() =
+        runTest {
+            val result = useCase(receiverUid = "uidB", text = "   ")
 
-        val error = result.exceptionOrNull()
-        assertTrue(error is ChatException.EmptyMessage)
-        coVerify(exactly = 0) { chatRepository.sendMessage(any(), any()) }
-    }
+            val error = result.exceptionOrNull()
+            assertTrue(error is ChatException.EmptyMessage)
+            coVerify(exactly = 0) { chatRepository.sendMessage(any(), any()) }
+        }
 
     @Test
-    fun `given text of 1001 chars when sending then MessageTooLong is returned and the repository is never called`() = runTest {
-        val result = useCase(receiverUid = "uidB", text = "a".repeat(1001))
+    fun `given text of 1001 chars when sending then MessageTooLong is returned and the repository is never called`() =
+        runTest {
+            val result = useCase(receiverUid = "uidB", text = "a".repeat(1001))
 
-        val error = result.exceptionOrNull()
-        assertTrue(error is ChatException.MessageTooLong)
-        assertEquals(MAX_MESSAGE_LENGTH, (error as ChatException.MessageTooLong).max)
-        coVerify(exactly = 0) { chatRepository.sendMessage(any(), any()) }
-    }
+            val error = result.exceptionOrNull()
+            assertTrue(error is ChatException.MessageTooLong)
+            assertEquals(MAX_MESSAGE_LENGTH, (error as ChatException.MessageTooLong).max)
+            coVerify(exactly = 0) { chatRepository.sendMessage(any(), any()) }
+        }
 
     // Guards against validating the trimmed text: trimmed this is 999 chars, but the raw 1001 is what gets sent.
     @Test
-    fun `given 999 chars plus 2 spaces when sending then MessageTooLong is returned and the repository is never called`() = runTest {
-        val result = useCase(receiverUid = "uidB", text = " " + "a".repeat(999) + " ")
+    fun `given 999 chars plus 2 spaces when sending then MessageTooLong is returned and the repository is never called`() =
+        runTest {
+            val result = useCase(receiverUid = "uidB", text = " " + "a".repeat(999) + " ")
 
-        val error = result.exceptionOrNull()
-        assertTrue(error is ChatException.MessageTooLong)
-        assertEquals(MAX_MESSAGE_LENGTH, (error as ChatException.MessageTooLong).max)
-        coVerify(exactly = 0) { chatRepository.sendMessage(any(), any()) }
-    }
+            val error = result.exceptionOrNull()
+            assertTrue(error is ChatException.MessageTooLong)
+            assertEquals(MAX_MESSAGE_LENGTH, (error as ChatException.MessageTooLong).max)
+            coVerify(exactly = 0) { chatRepository.sendMessage(any(), any()) }
+        }
 
     @Test
     fun `given text of exactly 1000 chars when sending then the repository is called`() = runTest {
@@ -68,32 +71,35 @@ class SendMessageUseCaseTest {
     }
 
     @Test
-    fun `given no signed-in user when sending then NoSignedInUser is returned and the repository is never called`() = runTest {
-        every { authRepository.currentUserUid() } returns null
+    fun `given no signed-in user when sending then NoSignedInUser is returned and the repository is never called`() =
+        runTest {
+            every { authRepository.currentUserUid() } returns null
 
-        val result = useCase(receiverUid = "uidB", text = "Hello")
+            val result = useCase(receiverUid = "uidB", text = "Hello")
 
-        val error = result.exceptionOrNull()
-        assertTrue(error is AuthException.NoSignedInUser)
-        coVerify(exactly = 0) { chatRepository.sendMessage(any(), any()) }
-    }
-
-    @Test
-    fun `given the receiver is the current user when sending then IllegalArgumentException is returned and the repository is never called`() = runTest {
-        val result = useCase(receiverUid = "uidA", text = "Hello")
-
-        assertTrue(result.exceptionOrNull() is IllegalArgumentException)
-        coVerify(exactly = 0) { chatRepository.sendMessage(any(), any()) }
-    }
+            val error = result.exceptionOrNull()
+            assertTrue(error is AuthException.NoSignedInUser)
+            coVerify(exactly = 0) { chatRepository.sendMessage(any(), any()) }
+        }
 
     @Test
-    fun `given valid input when sending then the raw text is sent once to the pair conversation`() = runTest {
-        // Leading/trailing spaces on purpose: the use case must send the text untrimmed.
-        val result = useCase(receiverUid = "uidB", text = "  Hello  ")
+    fun `given the receiver is the current user when sending then IllegalArgumentException is returned and the repository is never called`() =
+        runTest {
+            val result = useCase(receiverUid = "uidA", text = "Hello")
 
-        assertTrue(result.isSuccess)
-        coVerify(exactly = 1) { chatRepository.sendMessage("uidA_uidB", "  Hello  ") }
-    }
+            assertTrue(result.exceptionOrNull() is IllegalArgumentException)
+            coVerify(exactly = 0) { chatRepository.sendMessage(any(), any()) }
+        }
+
+    @Test
+    fun `given valid input when sending then the raw text is sent once to the pair conversation`() =
+        runTest {
+            // Leading/trailing spaces on purpose: the use case must send the text untrimmed.
+            val result = useCase(receiverUid = "uidB", text = "  Hello  ")
+
+            assertTrue(result.isSuccess)
+            coVerify(exactly = 1) { chatRepository.sendMessage("uidA_uidB", "  Hello  ") }
+        }
 
     @Test
     fun `given the repository fails when sending then that same failure is returned`() = runTest {

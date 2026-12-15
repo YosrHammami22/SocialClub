@@ -52,67 +52,73 @@ class AuthRepositoryImplTest {
     )
 
     @Test
-    fun `when signOut is called, session is already cleared and logout is marked deliberate`() = runTest {
-        // Adapted: real setter name is setCurrentAttendee.
-        sessionManager.setCurrentAttendee(mockk<Attendee>())
+    fun `when signOut is called, session is already cleared and logout is marked deliberate`() =
+        runTest {
+            // Adapted: real setter name is setCurrentAttendee.
+            sessionManager.setCurrentAttendee(mockk<Attendee>())
 
-        var attendeeAtSignOut: Attendee? = mockk()
-        var deliberateAtSignOut = false
-        every { remoteDataSource.signOut() } answers {
-            attendeeAtSignOut = sessionManager.currentAttendee.value
-            deliberateAtSignOut = logoutFlag.consume()
+            var attendeeAtSignOut: Attendee? = mockk()
+            var deliberateAtSignOut = false
+            every { remoteDataSource.signOut() } answers {
+                attendeeAtSignOut = sessionManager.currentAttendee.value
+                deliberateAtSignOut = logoutFlag.consume()
+            }
+
+            repository.logout()
+
+            verify(exactly = 1) { remoteDataSource.signOut() }
+            assertNull("Session must be cleared BEFORE signOut()", attendeeAtSignOut)
+            assertTrue("Logout must be marked deliberate BEFORE signOut()", deliberateAtSignOut)
         }
-
-        repository.logout()
-
-        verify(exactly = 1) { remoteDataSource.signOut() }
-        assertNull("Session must be cleared BEFORE signOut()", attendeeAtSignOut)
-        assertTrue("Logout must be marked deliberate BEFORE signOut()", deliberateAtSignOut)
-    }
 
     // --- Error reporting: only unexpected failures reach the ErrorMonitor ---
 
     @Test
-    fun `when account creation fails unexpectedly, the error is reported and Unknown is returned`() = runTest {
-        val cause = IllegalStateException("boom")
-        coEvery { remoteDataSource.createAccount(any(), any()) } throws cause
+    fun `when account creation fails unexpectedly, the error is reported and Unknown is returned`() =
+        runTest {
+            val cause = IllegalStateException("boom")
+            coEvery { remoteDataSource.createAccount(any(), any()) } throws cause
 
-        val result = repository.createAccount("alice@example.com", "Secret123!")
+            val result = repository.createAccount("alice@example.com", "Secret123!")
 
-        assertTrue(result.exceptionOrNull() is AuthException.Unknown)
-        verify(exactly = 1) { errorMonitor.recordException(cause) }
-    }
-
-    @Test
-    fun `when account creation fails on the network, nothing is reported and Network is returned`() = runTest {
-        coEvery { remoteDataSource.createAccount(any(), any()) } throws firebaseNetworkException()
-
-        val result = repository.createAccount("alice@example.com", "Secret123!")
-
-        assertTrue(result.exceptionOrNull() is AuthException.Network)
-        verify(exactly = 0) { errorMonitor.recordException(any()) }
-    }
+            assertTrue(result.exceptionOrNull() is AuthException.Unknown)
+            verify(exactly = 1) { errorMonitor.recordException(cause) }
+        }
 
     @Test
-    fun `when sign-in fails unexpectedly, the error is reported and SignInFailed is returned`() = runTest {
-        val cause = IllegalStateException("boom")
-        coEvery { remoteDataSource.signIn(any(), any()) } throws cause
+    fun `when account creation fails on the network, nothing is reported and Network is returned`() =
+        runTest {
+            coEvery { remoteDataSource.createAccount(any(), any()) } throws
+                firebaseNetworkException()
 
-        val result = repository.signIn("alice@example.com", "Secret123!")
+            val result = repository.createAccount("alice@example.com", "Secret123!")
 
-        assertTrue(result.exceptionOrNull() is AuthException.SignInFailed)
-        verify(exactly = 1) { errorMonitor.recordException(cause) }
-    }
+            assertTrue(result.exceptionOrNull() is AuthException.Network)
+            verify(exactly = 0) { errorMonitor.recordException(any()) }
+        }
 
     @Test
-    fun `when sign-in fails on the network, nothing is reported and Network is returned`() = runTest {
-        coEvery { remoteDataSource.signIn(any(), any()) } throws firebaseNetworkException()
+    fun `when sign-in fails unexpectedly, the error is reported and SignInFailed is returned`() =
+        runTest {
+            val cause = IllegalStateException("boom")
+            coEvery { remoteDataSource.signIn(any(), any()) } throws cause
 
-        val result = repository.signIn("alice@example.com", "Secret123!")
+            val result = repository.signIn("alice@example.com", "Secret123!")
 
-        assertTrue(result.exceptionOrNull() is AuthException.Network)
-        verify(exactly = 0) { errorMonitor.recordException(any()) }
-    }
+            assertTrue(result.exceptionOrNull() is AuthException.SignInFailed)
+            verify(exactly = 1) { errorMonitor.recordException(cause) }
+        }
+
+    @Test
+    fun `when sign-in fails on the network, nothing is reported and Network is returned`() =
+        runTest {
+            coEvery { remoteDataSource.signIn(any(), any()) } throws firebaseNetworkException()
+
+            val result = repository.signIn("alice@example.com", "Secret123!")
+
+            assertTrue(result.exceptionOrNull() is AuthException.Network)
+            verify(exactly = 0) { errorMonitor.recordException(any()) }
+        }
 
     // --- AC8: reports are linked to the Auth UID, never the email ---
 
@@ -136,18 +142,21 @@ class AuthRepositoryImplTest {
     }
 
     @Test
-    fun `when account creation succeeds, the Auth UID is set as the user ID, not the email`() = runTest {
-        coEvery { remoteDataSource.createAccount(any(), any()) } returns "uid-alice"
+    fun `when account creation succeeds, the Auth UID is set as the user ID, not the email`() =
+        runTest {
+            coEvery { remoteDataSource.createAccount(any(), any()) } returns "uid-alice"
 
-        repository.createAccount("alice@example.com", "Secret123!")
+            repository.createAccount("alice@example.com", "Secret123!")
 
-        verify(exactly = 1) { errorMonitor.setUserId("uid-alice") }
-        verify(exactly = 0) { errorMonitor.setUserId("alice@example.com") }
-    }
+            verify(exactly = 1) { errorMonitor.setUserId("uid-alice") }
+            verify(exactly = 0) { errorMonitor.setUserId("alice@example.com") }
+        }
 
     @Test
     fun `when account creation fails, no user ID is set`() = runTest {
-        coEvery { remoteDataSource.createAccount(any(), any()) } throws IllegalStateException("boom")
+        coEvery {
+            remoteDataSource.createAccount(any(), any())
+        } throws IllegalStateException("boom")
 
         repository.createAccount("alice@example.com", "Secret123!")
 

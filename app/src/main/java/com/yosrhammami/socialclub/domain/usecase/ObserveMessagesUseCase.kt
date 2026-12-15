@@ -5,12 +5,12 @@ import com.yosrhammami.socialclub.domain.model.Message
 import com.yosrhammami.socialclub.domain.model.pairIdOf
 import com.yosrhammami.socialclub.domain.repository.AuthRepository
 import com.yosrhammami.socialclub.domain.repository.ChatRepository
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
-import javax.inject.Inject
 
-class ObserveMessagesUseCase  @Inject constructor(
+class ObserveMessagesUseCase @Inject constructor(
     private val chatRepository: ChatRepository,
     private val authRepository: AuthRepository
 ) {

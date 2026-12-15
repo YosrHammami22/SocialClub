@@ -30,6 +30,7 @@ class LogoutNavigationTest {
     val composeRule = createComposeRule()
 
     @Serializable private object TestHomeRoute
+
     @Serializable private object TestSettingsRoute
 
     private lateinit var navController: TestNavHostController
@@ -48,7 +49,7 @@ class LogoutNavigationTest {
         }
 
         composeRule.runOnUiThread {
-            navController.navigate(TestSettingsRoute)       // Home → Settings
+            navController.navigate(TestSettingsRoute) // Home → Settings
             navController.navigateToHomeClearingBackStack() // logout
         }
 

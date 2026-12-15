@@ -28,14 +28,16 @@ sealed class AuthException(message: String, cause: Throwable? = null) : Exceptio
 
     // The password was right, but the account it opened is not the one linked to this attendee.
     class AccountMismatch(cause: Throwable? = null) :
-        AuthException("This account isn't linked to your registration. Please contact the organizer.", cause)
+        AuthException(
+            "This account isn't linked to your registration. Please contact the organizer.",
+            cause
+        )
 
     class SignInFailed(cause: Throwable? = null) :
         AuthException("We couldn't sign you in. Please try again.", cause)
 
     class NoSignedInUser(cause: Throwable? = null) :
         AuthException("No signed-in user", cause)
-
 
     class Unknown(cause: Throwable? = null) :
         AuthException("We couldn't create your account. Please try again.", cause)

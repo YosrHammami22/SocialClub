@@ -9,7 +9,8 @@ class ChatExceptionTest {
 
     @Test
     fun `ContactBlocked keeps the original error as its cause, with its message unchanged`() {
-        val original = IllegalStateException("PERMISSION_DENIED: Missing or insufficient permissions.")
+        val original =
+            IllegalStateException("PERMISSION_DENIED: Missing or insufficient permissions.")
 
         val exception = ChatException.ContactBlocked(cause = original)
 

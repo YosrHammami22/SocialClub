@@ -1,6 +1,5 @@
 package com.yosrhammami.socialclub.ui.components
 
-
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Card
@@ -17,7 +16,9 @@ import com.yosrhammami.socialclub.ui.theme.preview.ThemePreviews
 fun AppCard(
     modifier: Modifier = Modifier,
     containerColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.surfaceContainer,
-    elevation: androidx.compose.material3.CardElevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+    elevation: androidx.compose.material3.CardElevation = CardDefaults.cardElevation(
+        defaultElevation = 2.dp
+    ),
     content: @Composable ColumnScope.() -> Unit
 ) {
     Card(
@@ -29,14 +30,12 @@ fun AppCard(
     )
 }
 
-
 @ThemePreviews
 @Composable
 fun PreviewAppCard() {
     SocialClubTheme {
-        AppCard{
+        AppCard {
             Text("Hello World")
         }
     }
 }
-

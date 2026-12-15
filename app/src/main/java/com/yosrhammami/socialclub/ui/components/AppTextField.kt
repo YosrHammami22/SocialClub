@@ -34,7 +34,7 @@ fun AppTextField(
         TextField(
             value = value,
             onValueChange = onValueChange,
-            label = {Text(label)},
+            label = { Text(label) },
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             singleLine = singleLine,
             visualTransformation = visualTransformation,
@@ -76,7 +76,7 @@ fun PreviewAppTextField() {
         AppTextField(
             value = "enter your email",
             onValueChange = {},
-            label = "Email",
+            label = "Email"
         )
     }
 }
@@ -90,12 +90,7 @@ fun PreviewAppTextFieldError() {
             onValueChange = {},
             label = "Email",
             isError = true,
-            errorMessage = "Please enter a valid email address",
+            errorMessage = "Please enter a valid email address"
         )
     }
 }
-
-
-
-
-

@@ -61,14 +61,17 @@ fun HomeScreen(
                 currentOnFirstConnection(state.attendee.id, state.attendee.email)
                 viewModel.onNavigationHandled()
             }
+
             is FindAttendeeUiState.NeedsSignIn -> {
                 currentOnSignInRequired(state.attendee.email)
                 viewModel.onNavigationHandled()
             }
+
             is FindAttendeeUiState.Success -> {
                 currentOnValidEmail(state.attendee.email)
                 viewModel.onNavigationHandled()
             }
+
             else -> Unit
         }
     }
@@ -115,14 +118,13 @@ fun HomeContent(
             modifier = Modifier.fillMaxWidth()
         )
 
-
         if (errorMessage != null) {
             ErrorText(
                 text = errorMessage,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = Spacing.sm)
-                    .semantics {liveRegion = LiveRegionMode.Polite}
+                    .semantics { liveRegion = LiveRegionMode.Polite }
             )
         }
 
@@ -154,18 +156,20 @@ fun AboutScreen(context: Context = LocalContext.current) {
     // PackageInfoCompat does the API 28 longVersionCode / legacy versionCode switch for us,
     // so there's no deprecated field access left in our code.
     val code = PackageInfoCompat.getLongVersionCode(packageInfo)
-    CaptionText(  text = "Version $version ($code)",)
+    CaptionText(text = "Version $version ($code)")
 }
 
 @ThemePreviews
 @Composable
 fun PreviewHomeContent() {
     SocialClubTheme(dynamicColor = false) {
-        HomeContent(email = "",
+        HomeContent(
+            email = "",
             emailError = null,
             onEmailChange = {},
             onSubmit = {},
-            onGetFromApiClick = {})
+            onGetFromApiClick = {}
+        )
     }
 }
 
@@ -173,11 +177,13 @@ fun PreviewHomeContent() {
 @Composable
 fun PreviewHomeContentError() {
     SocialClubTheme {
-        HomeContent(email = "invalid-email",
+        HomeContent(
+            email = "invalid-email",
             emailError = "Please enter a valid email address",
             onEmailChange = {},
             onSubmit = {},
-            onGetFromApiClick = {})
+            onGetFromApiClick = {}
+        )
     }
 }
 
@@ -185,11 +191,13 @@ fun PreviewHomeContentError() {
 @Composable
 fun PreviewHomeContentFilled() {
     SocialClubTheme {
-        HomeContent(email = "user@example.com",
+        HomeContent(
+            email = "user@example.com",
             emailError = null,
             onEmailChange = {},
             onSubmit = {},
-            onGetFromApiClick = {})
+            onGetFromApiClick = {}
+        )
     }
 }
 
@@ -197,12 +205,14 @@ fun PreviewHomeContentFilled() {
 @Composable
 fun PreviewHomeContentLoading() {
     SocialClubTheme {
-        HomeContent(email = "jane.doe@example.com",
+        HomeContent(
+            email = "jane.doe@example.com",
             emailError = null,
             onEmailChange = {},
             onSubmit = {},
             onGetFromApiClick = {},
-            isLoading = true)
+            isLoading = true
+        )
     }
 }
 
@@ -210,11 +220,13 @@ fun PreviewHomeContentLoading() {
 @Composable
 fun PreviewHomeContentLookupError() {
     SocialClubTheme {
-        HomeContent(email = "jane.doe@example.com",
+        HomeContent(
+            email = "jane.doe@example.com",
             emailError = null,
             onEmailChange = {},
             onSubmit = {},
             onGetFromApiClick = {},
-            errorMessage = "Network error. Please check your connection and try again.")
+            errorMessage = "Network error. Please check your connection and try again."
+        )
     }
 }

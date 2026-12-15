@@ -14,7 +14,5 @@ abstract class AttendeeRepositoryModule {
 
     @Binds
     @Singleton
-    abstract fun bindAttendeeRepository(
-        impl: AttendeeRepositoryImpl
-    ): AttendeeRepository
+    abstract fun bindAttendeeRepository(impl: AttendeeRepositoryImpl): AttendeeRepository
 }

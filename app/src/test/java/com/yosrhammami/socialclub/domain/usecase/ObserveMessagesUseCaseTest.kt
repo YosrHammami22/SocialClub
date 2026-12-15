@@ -22,32 +22,44 @@ class ObserveMessagesUseCaseTest {
     private val authRepository = mockk<AuthRepository>()
     private val useCase = ObserveMessagesUseCase(chatRepository, authRepository)
 
-    private val firstBatch = listOf(Message("m1", "uidA", "Hi Lina!", sentAt = 1_000L, isPending = true))
-    private val secondBatch = firstBatch + Message("m2", "uidB", "Hey Sami, see you at the meetup?", sentAt = 2_000L, isPending = true)
+    private val firstBatch =
+        listOf(Message("m1", "uidA", "Hi Lina!", sentAt = 1_000L, isPending = true))
+    private val secondBatch =
+        firstBatch +
+            Message(
+                "m2",
+                "uidB",
+                "Hey Sami, see you at the meetup?",
+                sentAt = 2_000L,
+                isPending = true
+            )
 
     @Test
-    fun `given a signed-in user when observing then the pair conversation is observed and lists are forwarded unchanged`() = runTest {
-        every { authRepository.currentUserUid() } returns "uidA"
-        every { chatRepository.observeMessages("uidA_uidB") } returns flowOf(firstBatch, secondBatch)
+    fun `given a signed-in user when observing then the pair conversation is observed and lists are forwarded unchanged`() =
+        runTest {
+            every { authRepository.currentUserUid() } returns "uidA"
+            every { chatRepository.observeMessages("uidA_uidB") } returns
+                flowOf(firstBatch, secondBatch)
 
-        useCase(receiverUid = "uidB").test {
-            assertEquals(firstBatch, awaitItem())
-            assertEquals(secondBatch, awaitItem())
-            awaitComplete()
+            useCase(receiverUid = "uidB").test {
+                assertEquals(firstBatch, awaitItem())
+                assertEquals(secondBatch, awaitItem())
+                awaitComplete()
+            }
+            verify(exactly = 1) { chatRepository.observeMessages("uidA_uidB") }
         }
-        verify(exactly = 1) { chatRepository.observeMessages("uidA_uidB") }
-    }
 
     @Test
-    fun `given no signed-in user when observing then the flow fails with NoSignedInUser and the repository is never called`() = runTest {
-        every { authRepository.currentUserUid() } returns null
+    fun `given no signed-in user when observing then the flow fails with NoSignedInUser and the repository is never called`() =
+        runTest {
+            every { authRepository.currentUserUid() } returns null
 
-        useCase(receiverUid = "uidB").test {
-            val error = awaitError()
-            assertTrue(error is AuthException.NoSignedInUser)
+            useCase(receiverUid = "uidB").test {
+                val error = awaitError()
+                assertTrue(error is AuthException.NoSignedInUser)
+            }
+            verify(exactly = 0) { chatRepository.observeMessages(any()) }
         }
-        verify(exactly = 0) { chatRepository.observeMessages(any()) }
-    }
 
     @Test
     fun `given the repository flow fails when observing then the error is propagated`() = runTest {

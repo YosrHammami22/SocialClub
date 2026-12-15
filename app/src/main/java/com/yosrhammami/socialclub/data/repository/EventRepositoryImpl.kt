@@ -6,9 +6,8 @@ import com.yosrhammami.socialclub.domain.model.Event
 import com.yosrhammami.socialclub.domain.repository.EventRepository
 import javax.inject.Inject
 
-class EventRepositoryImpl  @Inject constructor(
-    private val remoteDataSource: EventRemoteDataSource
-): EventRepository {
+class EventRepositoryImpl @Inject constructor(private val remoteDataSource: EventRemoteDataSource) :
+    EventRepository {
 
     override suspend fun getEvent(eventId: String): Event? {
         val dto = remoteDataSource.getEvent(eventId) ?: return null

@@ -84,10 +84,7 @@ fun CaptionText(
 }
 
 @Composable
-fun ErrorText(
-    text: String,
-    modifier: Modifier = Modifier
-) {
+fun ErrorText(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodySmall,
@@ -139,7 +136,10 @@ fun TypographySystemPreview() {
 
                 Column {
                     LabelText(text = "BodyText")
-                    BodyText(text = "This is the standard body text used for long descriptions and general content throughout the application.")
+                    BodyText(
+                        text = "This is the standard body text used for long descriptions " +
+                            "and general content throughout the application."
+                    )
                 }
 
                 Column {

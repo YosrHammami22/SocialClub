@@ -23,9 +23,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.yosrhammami.socialclub.R
 import com.yosrhammami.socialclub.core.util.Logger
-import com.yosrhammami.socialclub.ui.chat.ChatScreen                       // ← NOUVEAU
-import com.yosrhammami.socialclub.ui.createPassword.CreatePasswordScreen
+import com.yosrhammami.socialclub.ui.chat.ChatScreen // ← NOUVEAU
 import com.yosrhammami.socialclub.ui.components.AppNavigationBarItem
+import com.yosrhammami.socialclub.ui.createPassword.CreatePasswordScreen
 import com.yosrhammami.socialclub.ui.currentAttendee.AttendeeScreen
 import com.yosrhammami.socialclub.ui.guestDetail.AttendeeDetailScreen
 import com.yosrhammami.socialclub.ui.guestList.EventAttendeesScreen
@@ -44,14 +44,16 @@ fun AppNavHost(
     val snackbarHostState = remember { SnackbarHostState() }
     val sessionExpiredMessage = stringResource(R.string.session_expired)
 
-    // Every way of being logged out lands here (spec AC1, AC6, AC7). The snackbar lives above the NavHost,
-    // so it survives the navigation that destroys the screen the user was on.
+    // Every way of being logged out lands here (spec AC1, AC6, AC7). The snackbar lives above the
+    // NavHost, so it survives the navigation that destroys the screen the user was on.
     LaunchedEffect(authObserver) {
         authObserver.navigation.collect { navigation ->
             if (navigation is AuthNavigation.ToSignIn) {
                 logger.d("Logged out (sessionExpired=${navigation.showSessionExpired}) -> Home")
                 navController.navigateToHomeClearingBackStack()
-                if (navigation.showSessionExpired) snackbarHostState.showSnackbar(sessionExpiredMessage)
+                if (navigation.showSessionExpired) {
+                    snackbarHostState.showSnackbar(sessionExpiredMessage)
+                }
             }
         }
     }
@@ -80,10 +82,14 @@ fun AppNavHost(
                         navController.navigateToAttendeeClearingBackStack(email)
                     },
                     onSignInRequired = { email ->
-                        navController.navigate(SignInRoute(email = email)) { launchSingleTop = true }
+                        navController.navigate(SignInRoute(email = email)) {
+                            launchSingleTop = true
+                        }
                     },
                     onFirstConnection = { attendeeId, email ->
-                        navController.navigate(CreatePasswordRoute(attendeeId = attendeeId, email = email)) {
+                        navController.navigate(
+                            CreatePasswordRoute(attendeeId = attendeeId, email = email)
+                        ) {
                             launchSingleTop = true
                         }
                     },
@@ -107,7 +113,9 @@ fun AppNavHost(
                         when (item) {
                             AppNavigationBarItem.Profile ->
                                 navController.navigate(SettingsRoute) { launchSingleTop = true }
-                            AppNavigationBarItem.Home, AppNavigationBarItem.Messages -> Unit // not wired yet
+
+                            AppNavigationBarItem.Home, AppNavigationBarItem.Messages ->
+                                Unit // not wired yet
                         }
                     }
                 )
@@ -122,7 +130,10 @@ fun AppNavHost(
                             // with no duplicate on the stack and no email to pass again.
                             AppNavigationBarItem.Home ->
                                 navController.popBackStack<AttendeeRoute>(inclusive = false)
-                            AppNavigationBarItem.Profile -> Unit // already on Settings
+
+                            AppNavigationBarItem.Profile -> Unit
+
+                            // already on Settings
                             AppNavigationBarItem.Messages -> Unit // not wired yet
                         }
                     }
@@ -130,15 +141,17 @@ fun AppNavHost(
             }
             composable<CreatePasswordRoute> {
                 CreatePasswordScreen(onAccountCreated = { email ->
-                    // Once identified, Back closes the app: no return to Home or this form (spec AC9).
+                    // Once identified, Back closes the app: no return to Home or this form
+                    // (spec AC9).
                     navController.navigateToAttendeeClearingBackStack(email)
-                })   // attendeeId + email come automatically via SavedStateHandle
+                }) // attendeeId + email come automatically via SavedStateHandle
             }
             composable<SignInRoute> {
                 SignInScreen(onSignedIn = { email ->
-                    // Same as CreatePassword: Back from the attendee screen closes the app (spec AC9).
+                    // Same as CreatePassword: Back from the attendee screen closes the app
+                    // (spec AC9).
                     navController.navigateToAttendeeClearingBackStack(email)
-                })   // email comes automatically via SavedStateHandle
+                }) // email comes automatically via SavedStateHandle
             }
             composable<EventAttendeesRoute> {
                 EventAttendeesScreen(
@@ -146,9 +159,10 @@ fun AppNavHost(
                         navController.navigate(AttendeeDetailRoute(attendeeId = guestId))
                     },
                     onBackClick = { navController.popBackStack() }
-                )   // eventId comes automatically via SavedStateHandle
+                ) // eventId comes automatically via SavedStateHandle
             }
-            composable<AttendeeDetailRoute> {                                    // ← MODIFIÉ (bloc remis)
+            // ← MODIFIÉ (bloc remis)
+            composable<AttendeeDetailRoute> {
                 AttendeeDetailScreen(
                     onBackClick = { navController.popBackStack() },
                     // receiverUid must be the attendee's authUid (not attendeeId): the conversation
@@ -158,15 +172,17 @@ fun AppNavHost(
                             ChatRoute(
                                 receiverUid = receiverUid,
                                 receiverName = receiverName,
-                                receiverPhotoUrl = receiverPhotoUrl,
+                                receiverPhotoUrl = receiverPhotoUrl
                             )
                         ) { launchSingleTop = true }
                     }
                 )
             }
-            composable<ChatRoute> {                                              // ← NOUVEAU
+            // ← NOUVEAU
+            composable<ChatRoute> {
                 ChatScreen(onBack = { navController.popBackStack() })
-                // receiverUid, receiverName, receiverPhotoUrl come automatically via SavedStateHandle
+                // receiverUid, receiverName, receiverPhotoUrl come automatically via
+                // SavedStateHandle
             }
             composable<PeopleListRoute> {
                 PeopleListScreen(onPersonClick = { personId ->

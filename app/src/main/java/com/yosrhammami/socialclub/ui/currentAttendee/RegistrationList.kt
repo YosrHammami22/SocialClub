@@ -35,8 +35,10 @@ fun RegistrationList(
         contentPadding = PaddingValues(Spacing.md), // Padding around the whole list
         verticalArrangement = Arrangement.spacedBy(Spacing.md) // Space between items
     ) {
-        items(items = registrations,
-            key = {it.registration.id}) {registration ->
+        items(
+            items = registrations,
+            key = { it.registration.id }
+        ) { registration ->
             RegistrationItem(
                 item = registration,
                 onCardClick = onCardClick

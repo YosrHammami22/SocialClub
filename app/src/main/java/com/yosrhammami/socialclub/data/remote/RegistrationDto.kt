@@ -12,17 +12,15 @@ data class RegistrationDto(
     val qrCode: String = "",
     val registeredAt: com.google.firebase.Timestamp? = null
 )
-fun RegistrationDto.toDomain(): Registration {
-    return Registration(
-        id = id,
-        personId = personId,
-        eventId = eventId,
-        paymentStatus = when (paymentStatus.lowercase()) {
-            "paid" -> PaymentStatus.PAID
-            "pending" -> PaymentStatus.PENDING
-            else -> PaymentStatus.UNKNOWN
-        },
-        qrCode = qrCode,
-        registeredAt = registeredAt?.toDate()?.time ?: 0L
-    )
-}
+fun RegistrationDto.toDomain(): Registration = Registration(
+    id = id,
+    personId = personId,
+    eventId = eventId,
+    paymentStatus = when (paymentStatus.lowercase()) {
+        "paid" -> PaymentStatus.PAID
+        "pending" -> PaymentStatus.PENDING
+        else -> PaymentStatus.UNKNOWN
+    },
+    qrCode = qrCode,
+    registeredAt = registeredAt?.toDate()?.time ?: 0L
+)

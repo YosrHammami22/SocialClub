@@ -31,7 +31,6 @@ val SoraFontFamily = FontFamily(
     Font(R.font.sora_bold, FontWeight.Bold)
 )
 
-
 val ManropeFontFamily = FontFamily(
     Font(R.font.manrope_regular, FontWeight.Normal),
     Font(R.font.manrope_medium, FontWeight.Medium),
@@ -41,7 +40,6 @@ val ManropeFontFamily = FontFamily(
 // Using Sora for both roles, since it's the only bundled font family
 val displayFontFamily = SoraFontFamily // headlines, titles
 val bodyFontFamily = ManropeFontFamily // body text, labels
-
 
 // Default Material 3 typography values
 val baseline = Typography()
@@ -61,6 +59,5 @@ val AppTypography = Typography(
     bodySmall = baseline.bodySmall.copy(fontFamily = bodyFontFamily),
     labelLarge = baseline.labelLarge.copy(fontFamily = bodyFontFamily),
     labelMedium = baseline.labelMedium.copy(fontFamily = bodyFontFamily),
-    labelSmall = baseline.labelSmall.copy(fontFamily = bodyFontFamily),
+    labelSmall = baseline.labelSmall.copy(fontFamily = bodyFontFamily)
 )
-

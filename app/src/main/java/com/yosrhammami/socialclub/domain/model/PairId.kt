@@ -12,7 +12,6 @@ package com.yosrhammami.socialclub.domain.model
  * @throws IllegalArgumentException if a uid is blank, contains `_`, or both uids are equal.
  */
 fun pairIdOf(uidA: String, uidB: String): String {
-
     require(uidA.isNotBlank() && uidB.isNotBlank()) { "uid must not be blank" }
     // "_" is the separator: allowing it would let two different pairs map to the same ID.
     require('_' !in uidA && '_' !in uidB) { "uid must not contain '_'" }

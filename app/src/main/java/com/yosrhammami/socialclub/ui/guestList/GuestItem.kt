@@ -64,7 +64,7 @@ fun GuestItemPreview() {
                     id = "1",
                     fullName = "Jane Doe",
                     email = "jane@test.com",
-                    age=33,
+                    age = 33,
                     photoUrl = "https://randomuser.me/api/portraits/women/44.jpg",
                     prompt = "Android dev, loves hiking",
                     tags = emptyList()

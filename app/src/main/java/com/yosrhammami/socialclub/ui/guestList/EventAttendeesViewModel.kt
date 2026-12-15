@@ -8,11 +8,11 @@ import com.yosrhammami.socialclub.data.session.SessionManager
 import com.yosrhammami.socialclub.domain.repository.EventRepository
 import com.yosrhammami.socialclub.domain.usecase.GetGuestsForEventUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class EventAttendeesViewModel @Inject constructor(
@@ -21,12 +21,11 @@ class EventAttendeesViewModel @Inject constructor(
     private val sessionManager: SessionManager,
     private val logger: Logger,
     savedStateHandle: SavedStateHandle
-): ViewModel() {
+) : ViewModel() {
 
     private val eventId: String = checkNotNull(savedStateHandle["eventId"])
     private val _uiState = MutableStateFlow<EventAttendeesUiState>(EventAttendeesUiState.Loading)
     val uiState: StateFlow<EventAttendeesUiState> = _uiState.asStateFlow()
-
 
     init {
         loadGuestAttendees()
@@ -36,13 +35,13 @@ class EventAttendeesViewModel @Inject constructor(
             try {
                 val event = eventRepository.getEvent(eventId)
                 val currentAttendeeId = sessionManager.currentAttendee.value?.id
-                val guests = getGuestesForEventUseCase(eventId,excludingAttendeeId=currentAttendeeId)
-                _uiState.value = EventAttendeesUiState.Success(event?.name ?: "Event",guests)
+                val guests =
+                    getGuestesForEventUseCase(eventId, excludingAttendeeId = currentAttendeeId)
+                _uiState.value = EventAttendeesUiState.Success(event?.name ?: "Event", guests)
             } catch (e: Exception) {
                 logger.e("Error loading event attendees", e)
                 _uiState.value = EventAttendeesUiState.Error(e.message ?: "Unknown error")
             }
         }
     }
-
 }

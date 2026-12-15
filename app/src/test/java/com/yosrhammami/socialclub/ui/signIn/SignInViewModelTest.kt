@@ -20,13 +20,11 @@ class SignInViewModelTest {
 
     private val fakeUseCase = mockk<SignInUseCase>()
 
-    private fun createViewModel(): SignInViewModel {
-        return SignInViewModel(
-            signInUseCase = fakeUseCase,
-            logger = FakeLogger(),
-            savedStateHandle = SavedStateHandle(mapOf("email" to "jane@test.com"))
-        )
-    }
+    private fun createViewModel(): SignInViewModel = SignInViewModel(
+        signInUseCase = fakeUseCase,
+        logger = FakeLogger(),
+        savedStateHandle = SavedStateHandle(mapOf("email" to "jane@test.com"))
+    )
 
     // Logout spec AC4: the password step never starts with a value from a previous session.
     @Test
@@ -63,7 +61,8 @@ class SignInViewModelTest {
 
     @Test
     fun `when password is wrong, passwordError is set and uiState goes back to Idle`() = runTest {
-        coEvery { fakeUseCase("jane@test.com", "wrong-password") } returns Result.failure(AuthException.InvalidCredentials())
+        coEvery { fakeUseCase("jane@test.com", "wrong-password") } returns
+            Result.failure(AuthException.InvalidCredentials())
         val viewModel = createViewModel()
         viewModel.onPasswordChanged("wrong-password")
 
@@ -75,7 +74,8 @@ class SignInViewModelTest {
 
     @Test
     fun `when editing the password after a wrong one, the error is cleared`() = runTest {
-        coEvery { fakeUseCase("jane@test.com", "wrong-password") } returns Result.failure(AuthException.InvalidCredentials())
+        coEvery { fakeUseCase("jane@test.com", "wrong-password") } returns
+            Result.failure(AuthException.InvalidCredentials())
         val viewModel = createViewModel()
         viewModel.onPasswordChanged("wrong-password")
         viewModel.onSubmitClick()
@@ -86,23 +86,26 @@ class SignInViewModelTest {
     }
 
     @Test
-    fun `when sign-in fails for another reason, uiState becomes Error with the failure message`() = runTest {
-        coEvery { fakeUseCase("jane@test.com", "sunny-Harbor42") } returns Result.failure(AuthException.Network())
-        val viewModel = createViewModel()
-        viewModel.onPasswordChanged("sunny-Harbor42")
+    fun `when sign-in fails for another reason, uiState becomes Error with the failure message`() =
+        runTest {
+            coEvery { fakeUseCase("jane@test.com", "sunny-Harbor42") } returns
+                Result.failure(AuthException.Network())
+            val viewModel = createViewModel()
+            viewModel.onPasswordChanged("sunny-Harbor42")
 
-        viewModel.onSubmitClick()
+            viewModel.onSubmitClick()
 
-        assertEquals(
-            SignInUiState.Error("Network error. Please check your connection and try again."),
-            viewModel.uiState.value
-        )
-        assertNull(viewModel.passwordError.value)
-    }
+            assertEquals(
+                SignInUiState.Error("Network error. Please check your connection and try again."),
+                viewModel.uiState.value
+            )
+            assertNull(viewModel.passwordError.value)
+        }
 
     @Test
     fun `after a wrong password, submitting the right one signs in`() = runTest {
-        coEvery { fakeUseCase("jane@test.com", "wrong-password") } returns Result.failure(AuthException.InvalidCredentials())
+        coEvery { fakeUseCase("jane@test.com", "wrong-password") } returns
+            Result.failure(AuthException.InvalidCredentials())
         coEvery { fakeUseCase("jane@test.com", "sunny-Harbor42") } returns Result.success(Unit)
         val viewModel = createViewModel()
         viewModel.onPasswordChanged("wrong-password")

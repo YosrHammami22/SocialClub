@@ -33,10 +33,7 @@ import com.yosrhammami.socialclub.ui.theme.preview.ThemePreviews
 import com.yosrhammami.socialclub.ui.util.formatDate
 
 @Composable
-fun RegistrationItem(
-    item: RegistrationWithEvent,
-    onCardClick: (eventId: String) -> Unit
-) {
+fun RegistrationItem(item: RegistrationWithEvent, onCardClick: (eventId: String) -> Unit) {
     AppCard(
         modifier = Modifier.clickable { onCardClick(item.registration.eventId) }
     ) {
@@ -54,10 +51,10 @@ fun RegistrationItem(
             }
 
             Spacer(modifier = Modifier.height(Spacing.xs))
-            LabelText( text = item.event?.location ?: stringResource(R.string.unknown_location),)
+            LabelText(text = item.event?.location ?: stringResource(R.string.unknown_location))
 
             Spacer(modifier = Modifier.height(Spacing.xs))
-            CaptionText( text = item.event?.date?.let { formatDate(it) } ?: "",)
+            CaptionText(text = item.event?.date?.let { formatDate(it) } ?: "")
         }
     }
 }
@@ -65,14 +62,22 @@ fun RegistrationItem(
 @Composable
 fun StatusBadge(status: PaymentStatus) {
     val (containerColor, contentColor) = when (status) {
-        PaymentStatus.PAID -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
-        PaymentStatus.PENDING -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
-        PaymentStatus.UNKNOWN -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
+        PaymentStatus.PAID ->
+            MaterialTheme.colorScheme.tertiaryContainer to
+                MaterialTheme.colorScheme.onTertiaryContainer
+
+        PaymentStatus.PENDING ->
+            MaterialTheme.colorScheme.primaryContainer to
+                MaterialTheme.colorScheme.onPrimaryContainer
+
+        PaymentStatus.UNKNOWN ->
+            MaterialTheme.colorScheme.errorContainer to
+                MaterialTheme.colorScheme.onErrorContainer
     }
 
     Surface(
         color = containerColor,
-        shape = RoundedCornerShape(50)   // fully rounded pill shape
+        shape = RoundedCornerShape(50) // fully rounded pill shape
     ) {
         Text(
             text = status.name,
@@ -93,11 +98,19 @@ fun PreviewRegistrationItemPaid() {
                 RegistrationItem(
                     item = RegistrationWithEvent(
                         registration = Registration(
-                            id = "123", eventId = "WORKSHOP-01", personId = "123",
-                            qrCode = "qr_code_123", registeredAt = 1624505600000,
+                            id = "123",
+                            eventId = "WORKSHOP-01",
+                            personId = "123",
+                            qrCode = "qr_code_123",
+                            registeredAt = 1624505600000,
                             paymentStatus = PaymentStatus.PAID
                         ),
-                        event = Event(id = "WORKSHOP-01", name = "Android Meetup", date = 1, location = "Paris")
+                        event = Event(
+                            id = "WORKSHOP-01",
+                            name = "Android Meetup",
+                            date = 1,
+                            location = "Paris"
+                        )
                     ),
                     onCardClick = {}
                 )
@@ -115,11 +128,19 @@ fun PreviewRegistrationItemPending() {
                 RegistrationItem(
                     item = RegistrationWithEvent(
                         registration = Registration(
-                            id = "124", eventId = "WORKSHOP-02", personId = "123",
-                            qrCode = "qr_code_124", registeredAt = 1624505600000,
+                            id = "124",
+                            eventId = "WORKSHOP-02",
+                            personId = "123",
+                            qrCode = "qr_code_124",
+                            registeredAt = 1624505600000,
                             paymentStatus = PaymentStatus.PENDING
                         ),
-                        event = Event(id = "WORKSHOP-02", name = "Design Systems Talk", date = 1, location = "Lyon")
+                        event = Event(
+                            id = "WORKSHOP-02",
+                            name = "Design Systems Talk",
+                            date = 1,
+                            location = "Lyon"
+                        )
                     ),
                     onCardClick = {}
                 )

@@ -109,7 +109,7 @@ fun SignInContent(
                 text = errorMessage,
                 modifier = Modifier
                     .padding(bottom = Spacing.md)
-                    .semantics {liveRegion = LiveRegionMode.Polite}
+                    .semantics { liveRegion = LiveRegionMode.Polite }
             )
         }
 

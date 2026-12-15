@@ -2,8 +2,8 @@ package com.yosrhammami.socialclub.data.firestore
 
 import com.google.firebase.firestore.FirebaseFirestore
 import com.yosrhammami.socialclub.data.remote.RegistrationDto
-import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
+import kotlinx.coroutines.tasks.await
 
 class RegistrationRemoteDataSource @Inject constructor(private val firestore: FirebaseFirestore) {
 

@@ -1,6 +1,5 @@
 package com.yosrhammami.socialclub.ui.peopleList
 
-
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -35,10 +34,7 @@ fun PeopleListScreen(
 
 // Stateless — pure UI, takes state as a parameter, no ViewModel/Hilt involved
 @Composable
-fun PeopleListContent(
-    uiState: PeopleListUiState,
-    onPersonClick: (String) -> Unit
-) {
+fun PeopleListContent(uiState: PeopleListUiState, onPersonClick: (String) -> Unit) {
     when (uiState) {
         is PeopleListUiState.Loading -> {
             Box(
@@ -51,11 +47,12 @@ fun PeopleListContent(
 
         is PeopleListUiState.Success -> {
             LazyColumn {
-                items(uiState.people) {person ->
-                    PersonListItem(person = person,
-                        onClick = {onPersonClick(person.id)})
+                items(uiState.people) { person ->
+                    PersonListItem(
+                        person = person,
+                        onClick = { onPersonClick(person.id) }
+                    )
                     HorizontalDivider(modifier = Modifier.padding(start = 84.dp))
-
                 }
             }
         }
@@ -76,7 +73,8 @@ fun PeopleListContent(
 fun PeopleListLoadingPreview() {
     PeopleListContent(
         uiState = PeopleListUiState.Loading,
-        onPersonClick = {})
+        onPersonClick = {}
+    )
 }
 
 @Preview(showBackground = true)
@@ -107,7 +105,8 @@ fun PeopleListSuccessPreview() {
     )
     PeopleListContent(
         uiState = PeopleListUiState.Success(fakePeople),
-        onPersonClick = {})
+        onPersonClick = {}
+    )
 }
 
 @Preview(showBackground = true)
@@ -115,5 +114,6 @@ fun PeopleListSuccessPreview() {
 fun PeopleListErrorPreview() {
     PeopleListContent(
         uiState = PeopleListUiState.Error(message = "Network error"),
-        onPersonClick = {})
+        onPersonClick = {}
+    )
 }

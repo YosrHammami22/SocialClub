@@ -19,7 +19,10 @@ class HomeViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val fakeUseCase = mockk<CheckFirstConnectionUseCase>()
-    private val viewModel = HomeViewModel(checkFirstConnectionUseCase = fakeUseCase, logger = FakeLogger())
+    private val viewModel = HomeViewModel(
+        checkFirstConnectionUseCase = fakeUseCase,
+        logger = FakeLogger()
+    )
 
     private val jane = Attendee(id = "a1", fullName = "Jane Doe", email = "jane@test.com", age = 33)
 
@@ -55,7 +58,9 @@ class HomeViewModelTest {
     @Test
     fun `when attendee has an account but no session, uiState becomes NeedsSignIn`() = runTest {
         val activated = jane.copy(authUid = "uid-123")
-        coEvery { fakeUseCase("jane@test.com") } returns FirstConnectionResult.NeedsSignIn(activated)
+        coEvery {
+            fakeUseCase("jane@test.com")
+        } returns FirstConnectionResult.NeedsSignIn(activated)
         viewModel.onEmailChanged("jane@test.com")
 
         viewModel.onSubmitClick()
@@ -67,7 +72,9 @@ class HomeViewModelTest {
     @Test
     fun `when attendee is already signed in on this device, uiState becomes Success`() = runTest {
         val activated = jane.copy(authUid = "uid-123")
-        coEvery { fakeUseCase("jane@test.com") } returns FirstConnectionResult.AlreadyActivated(activated)
+        coEvery {
+            fakeUseCase("jane@test.com")
+        } returns FirstConnectionResult.AlreadyActivated(activated)
         viewModel.onEmailChanged("jane@test.com")
 
         viewModel.onSubmitClick()
@@ -76,15 +83,20 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `when attendee is not found, emailError explains it and uiState returns to Idle`() = runTest {
-        coEvery { fakeUseCase("unknown@test.com") } returns FirstConnectionResult.AttendeeNotFound
-        viewModel.onEmailChanged("unknown@test.com")
+    fun `when attendee is not found, emailError explains it and uiState returns to Idle`() =
+        runTest {
+            coEvery { fakeUseCase("unknown@test.com") } returns
+                FirstConnectionResult.AttendeeNotFound
+            viewModel.onEmailChanged("unknown@test.com")
 
-        viewModel.onSubmitClick()
+            viewModel.onSubmitClick()
 
-        assertEquals("We couldn't find an attendee with this email.", viewModel.emailError.value)
-        assertEquals(FindAttendeeUiState.Idle, viewModel.uiState.value)
-    }
+            assertEquals(
+                "We couldn't find an attendee with this email.",
+                viewModel.emailError.value
+            )
+            assertEquals(FindAttendeeUiState.Idle, viewModel.uiState.value)
+        }
 
     @Test
     fun `when use case throws, uiState becomes Error with the exception message`() = runTest {

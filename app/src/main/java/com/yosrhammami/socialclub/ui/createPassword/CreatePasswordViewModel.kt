@@ -6,18 +6,18 @@ import androidx.lifecycle.viewModelScope
 import com.yosrhammami.socialclub.core.util.Logger
 import com.yosrhammami.socialclub.domain.usecase.CreateAttendeeAccountUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class CreatePasswordViewModel @Inject constructor(
     private val createAttendeeAccountUseCase: CreateAttendeeAccountUseCase,
     private val logger: Logger,
     savedStateHandle: SavedStateHandle
-): ViewModel() {
+) : ViewModel() {
 
     private val attendeeId: String = checkNotNull(savedStateHandle["attendeeId"])
     val email: String = checkNotNull(savedStateHandle["email"])

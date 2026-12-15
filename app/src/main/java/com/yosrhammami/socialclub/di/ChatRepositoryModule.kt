@@ -11,11 +11,7 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 abstract class ChatRepositoryModule {
 
-
     @Binds
     @Singleton
-    abstract fun bindChatRepository(
-        impl: ChatRepositoryImpl
-    ): ChatRepository
-
+    abstract fun bindChatRepository(impl: ChatRepositoryImpl): ChatRepository
 }
