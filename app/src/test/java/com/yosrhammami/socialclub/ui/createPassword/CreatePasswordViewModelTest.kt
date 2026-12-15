@@ -21,7 +21,12 @@ class CreatePasswordViewModelTest {
     private val fakeUseCase = mockk<CreateAttendeeAccountUseCase>()
 
     private fun createViewModel(): CreatePasswordViewModel {
-        val savedStateHandle = SavedStateHandle(mapOf("attendeeId" to "a1", "email" to "jane@test.com"))
+        val savedStateHandle = SavedStateHandle(
+            mapOf(
+                "attendeeId" to "a1",
+                "email" to "jane@test.com"
+            )
+        )
         return CreatePasswordViewModel(
             createAttendeeAccountUseCase = fakeUseCase,
             logger = FakeLogger(),
@@ -30,31 +35,32 @@ class CreatePasswordViewModelTest {
     }
 
     @Test
-    fun `when password is shorter than 8 characters, passwordError is set and no account is created`() = runTest {
-        val viewModel = createViewModel()
-        viewModel.onPasswordChanged("short")
-        viewModel.onConfirmPasswordChanged("short")
+    fun `when password is shorter than 8 characters, passwordError is set and no account is created`() =
+        runTest {
+            val viewModel = createViewModel()
+            viewModel.onPasswordChanged("short")
+            viewModel.onConfirmPasswordChanged("short")
 
-        viewModel.onSubmitClick()
+            viewModel.onSubmitClick()
 
-        assertEquals("Password must be at least 8 characters", viewModel.passwordError.value)
-        assertEquals(CreatePasswordUiState.Idle, viewModel.uiState.value)
-        coVerify(exactly = 0) { fakeUseCase(any(), any()) }
-    }
+            assertEquals("Password must be at least 8 characters", viewModel.passwordError.value)
+            assertEquals(CreatePasswordUiState.Idle, viewModel.uiState.value)
+            coVerify(exactly = 0) { fakeUseCase(any(), any()) }
+        }
 
     @Test
     fun `when confirmation differs, confirmPasswordError is set and no account is created`() =
         runTest {
-        val viewModel = createViewModel()
-        viewModel.onPasswordChanged("sunny-Harbor42")
-        viewModel.onConfirmPasswordChanged("sunny-Harbor43")
+            val viewModel = createViewModel()
+            viewModel.onPasswordChanged("sunny-Harbor42")
+            viewModel.onConfirmPasswordChanged("sunny-Harbor43")
 
-        viewModel.onSubmitClick()
+            viewModel.onSubmitClick()
 
-        assertEquals("Passwords don't match", viewModel.confirmPasswordError.value)
-        assertNull(viewModel.passwordError.value)
-        coVerify(exactly = 0) { fakeUseCase(any(), any()) }
-    }
+            assertEquals("Passwords don't match", viewModel.confirmPasswordError.value)
+            assertNull(viewModel.passwordError.value)
+            coVerify(exactly = 0) { fakeUseCase(any(), any()) }
+        }
 
     @Test
     fun `when editing a field, its error is cleared`() = runTest {
@@ -82,7 +88,8 @@ class CreatePasswordViewModelTest {
 
     @Test
     fun `when account creation fails, uiState becomes Error with the failure message`() = runTest {
-        coEvery { fakeUseCase("a1", "sunny-Harbor42") } returns Result.failure(AuthException.Network())
+        coEvery { fakeUseCase("a1", "sunny-Harbor42") } returns
+            Result.failure(AuthException.Network())
         val viewModel = createViewModel()
         viewModel.onPasswordChanged("sunny-Harbor42")
         viewModel.onConfirmPasswordChanged("sunny-Harbor42")
@@ -90,14 +97,18 @@ class CreatePasswordViewModelTest {
         viewModel.onSubmitClick()
 
         assertEquals(
-            CreatePasswordUiState.Error("Network error. Please check your connection and try again."),
+            CreatePasswordUiState.Error(
+                "Network error. Please check your connection and try again."
+            ),
             viewModel.uiState.value
         )
     }
 
     @Test
     fun `after a failure, submitting again retries the account creation`() = runTest {
-        coEvery { fakeUseCase("a1", "sunny-Harbor42") } returns Result.failure(AuthException.Network()) andThen Result.success(Unit)
+        coEvery { fakeUseCase("a1", "sunny-Harbor42") } returns
+            Result.failure(AuthException.Network()) andThen
+            Result.success(Unit)
         val viewModel = createViewModel()
         viewModel.onPasswordChanged("sunny-Harbor42")
         viewModel.onConfirmPasswordChanged("sunny-Harbor42")

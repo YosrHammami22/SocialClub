@@ -28,7 +28,9 @@ class CreateAttendeeAccountUseCaseTest {
     @Test
     fun `when account is created, the new uid is written to that attendee`() = runTest {
         coEvery { attendeeRepository.getAttendee("a1") } returns jane
-        coEvery { authRepository.createAccount("jane@test.com", "sunny-Harbor42") } returns Result.success("uid-123")
+        coEvery {
+            authRepository.createAccount("jane@test.com", "sunny-Harbor42")
+        } returns Result.success("uid-123")
         coEvery { attendeeRepository.linkAuthUid("a1", "uid-123") } returns Result.success(Unit)
 
         val result = useCase(attendeeId = "a1", password = "sunny-Harbor42")
@@ -54,14 +56,15 @@ class CreateAttendeeAccountUseCaseTest {
     @Test
     fun `when attendee already has an authUid, it fails without creating a second account`() =
         runTest {
-        coEvery { attendeeRepository.getAttendee("a1") } returns jane.copy(authUid = "uid-existing")
+            coEvery { attendeeRepository.getAttendee("a1") } returns
+                jane.copy(authUid = "uid-existing")
 
-        val result = useCase(attendeeId = "a1", password = "sunny-Harbor42")
+            val result = useCase(attendeeId = "a1", password = "sunny-Harbor42")
 
-        assertEquals("This attendee already has an account.", result.exceptionOrNull()?.message)
-        coVerify(exactly = 0) { authRepository.createAccount(any(), any()) }
-        coVerify(exactly = 0) { attendeeRepository.linkAuthUid(any(), any()) }
-    }
+            assertEquals("This attendee already has an account.", result.exceptionOrNull()?.message)
+            coVerify(exactly = 0) { authRepository.createAccount(any(), any()) }
+            coVerify(exactly = 0) { attendeeRepository.linkAuthUid(any(), any()) }
+        }
 
     @Test
     fun `when loading the attendee throws, the failure is returned`() = runTest {
@@ -76,7 +79,9 @@ class CreateAttendeeAccountUseCaseTest {
     @Test
     fun `when account creation fails, nothing is written and nothing is rolled back`() = runTest {
         coEvery { attendeeRepository.getAttendee("a1") } returns jane
-        coEvery { authRepository.createAccount(any(), any()) } returns Result.failure(AuthException.EmailAlreadyInUse())
+        coEvery {
+            authRepository.createAccount(any(), any())
+        } returns Result.failure(AuthException.EmailAlreadyInUse())
 
         val result = useCase(attendeeId = "a1", password = "sunny-Harbor42")
 
@@ -89,44 +94,52 @@ class CreateAttendeeAccountUseCaseTest {
     @Test
     fun `when writing the uid fails, the new account is deleted and the write error is returned`() =
         runTest {
-        coEvery { attendeeRepository.getAttendee("a1") } returns jane
-        coEvery { authRepository.createAccount(any(), any()) } returns Result.success("uid-123")
-        coEvery { attendeeRepository.linkAuthUid("a1", "uid-123") } returns Result.failure(Exception("Permission denied"))
-        coEvery { authRepository.deleteCurrentAccount() } returns Result.success(Unit)
+            coEvery { attendeeRepository.getAttendee("a1") } returns jane
+            coEvery { authRepository.createAccount(any(), any()) } returns Result.success("uid-123")
+            coEvery {
+                attendeeRepository.linkAuthUid("a1", "uid-123")
+            } returns Result.failure(Exception("Permission denied"))
+            coEvery { authRepository.deleteCurrentAccount() } returns Result.success(Unit)
 
-        val result = useCase(attendeeId = "a1", password = "sunny-Harbor42")
+            val result = useCase(attendeeId = "a1", password = "sunny-Harbor42")
 
-        assertEquals("Permission denied", result.exceptionOrNull()?.message)
-        coVerify(exactly = 1) { authRepository.deleteCurrentAccount() }
-    }
+            assertEquals("Permission denied", result.exceptionOrNull()?.message)
+            coVerify(exactly = 1) { authRepository.deleteCurrentAccount() }
+        }
 
     @Test
     fun `when the rollback itself fails, the original write error is still the one returned`() =
         runTest {
-        coEvery { attendeeRepository.getAttendee("a1") } returns jane
-        coEvery { authRepository.createAccount(any(), any()) } returns Result.success("uid-123")
-        coEvery { attendeeRepository.linkAuthUid("a1", "uid-123") } returns Result.failure(Exception("Permission denied"))
-        coEvery { authRepository.deleteCurrentAccount() } returns Result.failure(Exception("Network error"))
+            coEvery { attendeeRepository.getAttendee("a1") } returns jane
+            coEvery { authRepository.createAccount(any(), any()) } returns Result.success("uid-123")
+            coEvery {
+                attendeeRepository.linkAuthUid("a1", "uid-123")
+            } returns Result.failure(Exception("Permission denied"))
+            coEvery {
+                authRepository.deleteCurrentAccount()
+            } returns Result.failure(Exception("Network error"))
 
-        val result = useCase(attendeeId = "a1", password = "sunny-Harbor42")
+            val result = useCase(attendeeId = "a1", password = "sunny-Harbor42")
 
-        assertEquals("Permission denied", result.exceptionOrNull()?.message)
-    }
-
-    @Test
-    fun `when the attendee lookup is cancelled, cancellation propagates and no account is created`() = runTest {
-        coEvery { attendeeRepository.getAttendee("a1") } throws CancellationException("screen left")
-
-        val error = try {
-            useCase(attendeeId = "a1", password = "sunny-Harbor42")
-            null
-        } catch (e: CancellationException) {
-            e
+            assertEquals("Permission denied", result.exceptionOrNull()?.message)
         }
 
-        assertEquals("screen left", error?.message)
-        coVerify(exactly = 0) { authRepository.createAccount(any(), any()) }
-    }
+    @Test
+    fun `when the attendee lookup is cancelled, cancellation propagates and no account is created`() =
+        runTest {
+            coEvery { attendeeRepository.getAttendee("a1") } throws
+                CancellationException("screen left")
+
+            val error = try {
+                useCase(attendeeId = "a1", password = "sunny-Harbor42")
+                null
+            } catch (e: CancellationException) {
+                e
+            }
+
+            assertEquals("screen left", error?.message)
+            coVerify(exactly = 0) { authRepository.createAccount(any(), any()) }
+        }
 
     // The user backs out while createAccount is in flight: the account still gets created
     // server-side, so the link must still be written once it returns.
@@ -134,7 +147,9 @@ class CreateAttendeeAccountUseCaseTest {
     fun `when cancelled during account creation, the uid is still linked`() = runTest {
         val accountCreated = CompletableDeferred<Result<String>>()
         coEvery { attendeeRepository.getAttendee("a1") } returns jane
-        coEvery { authRepository.createAccount("jane@test.com", "sunny-Harbor42") } coAnswers { accountCreated.await() }
+        coEvery {
+            authRepository.createAccount("jane@test.com", "sunny-Harbor42")
+        } coAnswers { accountCreated.await() }
         coEvery { attendeeRepository.linkAuthUid("a1", "uid-123") } returns Result.success(Unit)
 
         val job = launch { useCase(attendeeId = "a1", password = "sunny-Harbor42") }
@@ -151,8 +166,12 @@ class CreateAttendeeAccountUseCaseTest {
     fun `when cancelled and the link then fails, the account is still rolled back`() = runTest {
         val accountCreated = CompletableDeferred<Result<String>>()
         coEvery { attendeeRepository.getAttendee("a1") } returns jane
-        coEvery { authRepository.createAccount("jane@test.com", "sunny-Harbor42") } coAnswers { accountCreated.await() }
-        coEvery { attendeeRepository.linkAuthUid("a1", "uid-123") } returns Result.failure(Exception("Permission denied"))
+        coEvery {
+            authRepository.createAccount("jane@test.com", "sunny-Harbor42")
+        } coAnswers { accountCreated.await() }
+        coEvery {
+            attendeeRepository.linkAuthUid("a1", "uid-123")
+        } returns Result.failure(Exception("Permission denied"))
         coEvery { authRepository.deleteCurrentAccount() } returns Result.success(Unit)
 
         val job = launch { useCase(attendeeId = "a1", password = "sunny-Harbor42") }
