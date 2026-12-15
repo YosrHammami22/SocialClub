@@ -23,9 +23,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.yosrhammami.socialclub.R
 import com.yosrhammami.socialclub.core.util.Logger
-import com.yosrhammami.socialclub.ui.chat.ChatScreen                       // ← NOUVEAU
-import com.yosrhammami.socialclub.ui.createPassword.CreatePasswordScreen
+import com.yosrhammami.socialclub.ui.chat.ChatScreen // ← NOUVEAU
 import com.yosrhammami.socialclub.ui.components.AppNavigationBarItem
+import com.yosrhammami.socialclub.ui.createPassword.CreatePasswordScreen
 import com.yosrhammami.socialclub.ui.currentAttendee.AttendeeScreen
 import com.yosrhammami.socialclub.ui.guestDetail.AttendeeDetailScreen
 import com.yosrhammami.socialclub.ui.guestList.EventAttendeesScreen
@@ -113,6 +113,7 @@ fun AppNavHost(
                         when (item) {
                             AppNavigationBarItem.Profile ->
                                 navController.navigate(SettingsRoute) { launchSingleTop = true }
+
                             AppNavigationBarItem.Home, AppNavigationBarItem.Messages ->
                                 Unit // not wired yet
                         }
@@ -129,7 +130,10 @@ fun AppNavHost(
                             // with no duplicate on the stack and no email to pass again.
                             AppNavigationBarItem.Home ->
                                 navController.popBackStack<AttendeeRoute>(inclusive = false)
-                            AppNavigationBarItem.Profile -> Unit // already on Settings
+
+                            AppNavigationBarItem.Profile -> Unit
+
+                            // already on Settings
                             AppNavigationBarItem.Messages -> Unit // not wired yet
                         }
                     }
@@ -140,14 +144,14 @@ fun AppNavHost(
                     // Once identified, Back closes the app: no return to Home or this form
                     // (spec AC9).
                     navController.navigateToAttendeeClearingBackStack(email)
-                })   // attendeeId + email come automatically via SavedStateHandle
+                }) // attendeeId + email come automatically via SavedStateHandle
             }
             composable<SignInRoute> {
                 SignInScreen(onSignedIn = { email ->
                     // Same as CreatePassword: Back from the attendee screen closes the app
                     // (spec AC9).
                     navController.navigateToAttendeeClearingBackStack(email)
-                })   // email comes automatically via SavedStateHandle
+                }) // email comes automatically via SavedStateHandle
             }
             composable<EventAttendeesRoute> {
                 EventAttendeesScreen(
@@ -155,7 +159,7 @@ fun AppNavHost(
                         navController.navigate(AttendeeDetailRoute(attendeeId = guestId))
                     },
                     onBackClick = { navController.popBackStack() }
-                )   // eventId comes automatically via SavedStateHandle
+                ) // eventId comes automatically via SavedStateHandle
             }
             // ← MODIFIÉ (bloc remis)
             composable<AttendeeDetailRoute> {
@@ -168,7 +172,7 @@ fun AppNavHost(
                             ChatRoute(
                                 receiverUid = receiverUid,
                                 receiverName = receiverName,
-                                receiverPhotoUrl = receiverPhotoUrl,
+                                receiverPhotoUrl = receiverPhotoUrl
                             )
                         ) { launchSingleTop = true }
                     }

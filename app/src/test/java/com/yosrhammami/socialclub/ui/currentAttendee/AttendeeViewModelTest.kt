@@ -20,21 +20,27 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-class AttendeeViewModelTest{
+class AttendeeViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
     private val fakeRepository = mockk<AttendeeRepository>()
     private val fakeUseCase = mockk<GetAttendeeWithRegistrationsUseCase>()
     private val fakeLogger = FakeLogger()
+
     // A real SessionManager, not a mock: it has no interface and no dependencies, and a strict mock
     // threw on setCurrentAttendee(), which the ViewModel caught and turned into an Error state.
     private val fakeSession = SessionManager()
     private fun createViewModel(email: String = "jane@test.com"): AttendeeViewModel {
         val savedStateHandle = SavedStateHandle(mapOf("email" to email))
-        return AttendeeViewModel(getAttendeeWithRegistrationsUseCase=fakeUseCase,sessionManager=fakeSession, logger=fakeLogger, savedStateHandle)
+        return AttendeeViewModel(
+            getAttendeeWithRegistrationsUseCase = fakeUseCase,
+            sessionManager = fakeSession,
+            logger = fakeLogger,
+            savedStateHandle
+        )
     }
-    private val registration= Registration(
+    private val registration = Registration(
         id = "r1",
         personId = "1",
         eventId = "e1",
@@ -45,36 +51,38 @@ class AttendeeViewModelTest{
     private val jane = Attendee(
         id = "1",
         fullName = "Jane Doe",
-        age=33,
+        age = 33,
         email = "jane@test.com",
         prompt = "Android dev",
         tags = listOf("android")
     )
-    private val event=Event(id="id",name="name",date=1,location="location")
-    private val registrationWithEvent= RegistrationWithEvent(registration=registration,event= event)
+    private val event = Event(id = "id", name = "name", date = 1, location = "location")
+    private val registrationWithEvent =
+        RegistrationWithEvent(registration = registration, event = event)
     private val registrations = listOf(registrationWithEvent)
+
     @Test
     fun `when attendee is found, uiState becomes Success with attendee and registrations`() =
         runTest {
-
-        coEvery { fakeUseCase("jane@test.com") } returns
+            coEvery { fakeUseCase("jane@test.com") } returns
                 AttendeeWithRegistrationsResult.Found(jane, registrations)
 
-        // Act
-        val viewModel = createViewModel(email = "jane@test.com")
+            // Act
+            val viewModel = createViewModel(email = "jane@test.com")
 
-        // Assert
-        val state = viewModel.uiState.value
-        assertTrue(state is AttendeeUiState.Success)
-        assertEquals(jane, (state as AttendeeUiState.Success).attendee)
-        assertEquals(registrations, state.registrations)
-        assertEquals(jane, fakeSession.currentAttendee.value)
-    }
+            // Assert
+            val state = viewModel.uiState.value
+            assertTrue(state is AttendeeUiState.Success)
+            assertEquals(jane, (state as AttendeeUiState.Success).attendee)
+            assertEquals(registrations, state.registrations)
+            assertEquals(jane, fakeSession.currentAttendee.value)
+        }
+
     @Test
     fun `when attendee is not found, uiState becomes AttendeeNotFound`() = runTest {
         // Arrange
         coEvery { fakeUseCase("unknown@test.com") } returns
-                AttendeeWithRegistrationsResult.AttendeeNotFound
+            AttendeeWithRegistrationsResult.AttendeeNotFound
 
         // Act
         val viewModel = createViewModel(email = "unknown@test.com")
@@ -82,6 +90,7 @@ class AttendeeViewModelTest{
         // Assert
         assertTrue(viewModel.uiState.value is AttendeeUiState.AttendeeNotFound)
     }
+
     @Test
     fun `when use case throws, uiState becomes Error`() = runTest {
         // Arrange

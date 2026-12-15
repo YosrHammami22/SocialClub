@@ -5,11 +5,11 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import javax.inject.Singleton
 
 /*
 Use @Provides because Hilt doesn't know how to build external objects (like Retrofit) or
@@ -24,10 +24,10 @@ same data/connection.
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    @Provides  // Tells Hilt: "Use this function to create Retrofit"
+    @Provides // Tells Hilt: "Use this function to create Retrofit"
     @Singleton
     fun provideLoggingInterceptor(): HttpLoggingInterceptor =
-        HttpLoggingInterceptor().apply {level = HttpLoggingInterceptor.Level.BODY}
+        HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BODY }
 
     @Provides
     @Singleton

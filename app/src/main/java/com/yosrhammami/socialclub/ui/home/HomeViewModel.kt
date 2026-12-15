@@ -6,17 +6,17 @@ import com.yosrhammami.socialclub.core.util.Logger
 import com.yosrhammami.socialclub.domain.model.FirstConnectionResult
 import com.yosrhammami.socialclub.domain.usecase.CheckFirstConnectionUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val checkFirstConnectionUseCase: CheckFirstConnectionUseCase,
     private val logger: Logger
-): ViewModel() {
+) : ViewModel() {
     private val _email = MutableStateFlow("")
     val email: StateFlow<String> = _email.asStateFlow()
 
@@ -34,9 +34,7 @@ class HomeViewModel @Inject constructor(
     // A plain Kotlin Regex instead of android.util.Patterns: Patterns.EMAIL_ADDRESS is null in JVM
     // unit tests (same family of problem as the old static logger), which made this ViewModel
     // untestable.
-    private fun isValidEmail(email: String): Boolean {
-        return EMAIL_REGEX.matches(email)
-    }
+    private fun isValidEmail(email: String): Boolean = EMAIL_REGEX.matches(email)
 
     fun onSubmitClick() {
         val currentEmail = _email.value
@@ -53,7 +51,7 @@ class HomeViewModel @Inject constructor(
             try {
                 logger.i(
                     "Checking first connection for email $currentEmail  " +
-                        "${checkFirstConnectionUseCase(currentEmail).toString()}"
+                        "${checkFirstConnectionUseCase(currentEmail)}"
                 )
                 when (val result = checkFirstConnectionUseCase(currentEmail)) {
                     is FirstConnectionResult.NeedsPassword ->
@@ -73,8 +71,7 @@ class HomeViewModel @Inject constructor(
                         _uiState.value = FindAttendeeUiState.Idle
                     }
                 }
-            }
-            catch (e: Exception) {
+            } catch (e: Exception) {
                 logger.e(
                     "Error checking first connection",
                     e

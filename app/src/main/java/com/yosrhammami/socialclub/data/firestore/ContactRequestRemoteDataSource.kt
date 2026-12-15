@@ -3,15 +3,13 @@ package com.yosrhammami.socialclub.data.firestore
 import com.google.firebase.firestore.FirebaseFirestore
 import com.yosrhammami.socialclub.data.remote.ContactRequestDto
 import com.yosrhammami.socialclub.domain.model.pairIdOf
+import javax.inject.Inject
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
-import javax.inject.Inject
 
-class ContactRequestRemoteDataSource @Inject constructor(
-    private val firestore: FirebaseFirestore
-) {
+class ContactRequestRemoteDataSource @Inject constructor(private val firestore: FirebaseFirestore) {
 
     fun getContactRequest(
         senderAuthUid: String,
@@ -24,7 +22,7 @@ class ContactRequestRemoteDataSource @Inject constructor(
 
         val listener = firestore.collection("contactRequests")
             .document(id)
-            .addSnapshotListener {snapshot, error ->
+            .addSnapshotListener { snapshot, error ->
                 if (error != null) {
                     close(error)
                     return@addSnapshotListener
@@ -42,7 +40,7 @@ class ContactRequestRemoteDataSource @Inject constructor(
                 trySend(dto)
             }
 
-        awaitClose {listener.remove()}
+        awaitClose { listener.remove() }
     }
 
     /*

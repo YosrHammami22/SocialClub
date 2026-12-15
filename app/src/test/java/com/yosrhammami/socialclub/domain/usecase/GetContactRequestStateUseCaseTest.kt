@@ -33,11 +33,15 @@ class GetContactRequestStateUseCaseTest {
             result
         )
     }
+
     @Test
     fun `when request is pending and I am the sender, state is PendingSender`() = runTest {
         val request = ContactRequest(
-            id = "someId", senderAuthUid = "A1", receiverAuthUid = "B2",
-            status = ContactRequestStatus.PENDING, createdAt = 0L
+            id = "someId",
+            senderAuthUid = "A1",
+            receiverAuthUid = "B2",
+            status = ContactRequestStatus.PENDING,
+            createdAt = 0L
         )
         every { repository.observeContactRequest(any(), any()) } returns flowOf(request)
         val result = useCase(currentAuthUid = "A1", otherAuthUid = "B2").first()
@@ -115,7 +119,14 @@ class GetContactRequestStateUseCaseTest {
     // Mirrors ContactRequest.send(): whoever declined may send a new request, so they get the button.
     @Test
     fun `when I declined their request, state is NoRequest`() = runTest {
-        val request = ContactRequest(id = "someId", senderAuthUid = "B2", receiverAuthUid = "A1", status = ContactRequestStatus.DECLINED, createdAt = 0L)
+        val request =
+            ContactRequest(
+                id = "someId",
+                senderAuthUid = "B2",
+                receiverAuthUid = "A1",
+                status = ContactRequestStatus.DECLINED,
+                createdAt = 0L
+            )
         every { repository.observeContactRequest(any(), any()) } returns flowOf(request)
 
         val result = useCase(currentAuthUid = "A1", otherAuthUid = "B2").first()
@@ -126,7 +137,14 @@ class GetContactRequestStateUseCaseTest {
     // A corrupt document where neither uid is mine: no action at all, rather than Confirm/Delete.
     @Test
     fun `when I am neither sender nor receiver, state is Unknown`() = runTest {
-        val request = ContactRequest(id = "someId", senderAuthUid = "B2", receiverAuthUid = "C3", status = ContactRequestStatus.PENDING, createdAt = 0L)
+        val request =
+            ContactRequest(
+                id = "someId",
+                senderAuthUid = "B2",
+                receiverAuthUid = "C3",
+                status = ContactRequestStatus.PENDING,
+                createdAt = 0L
+            )
         every { repository.observeContactRequest(any(), any()) } returns flowOf(request)
 
         val result = useCase(currentAuthUid = "A1", otherAuthUid = "B2").first()

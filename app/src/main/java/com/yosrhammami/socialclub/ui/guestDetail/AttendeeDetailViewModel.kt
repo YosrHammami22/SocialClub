@@ -12,6 +12,7 @@ import com.yosrhammami.socialclub.domain.usecase.GetContactRequestStateUseCase
 import com.yosrhammami.socialclub.domain.usecase.SendContactRequestUseCase
 import com.yosrhammami.socialclub.domain.usecase.UpdateContactRequestStatusUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,7 +20,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class AttendeeDetailViewModel @Inject constructor(
@@ -30,7 +30,7 @@ class AttendeeDetailViewModel @Inject constructor(
     private val sessionManager: SessionManager,
     private val logger: Logger,
     savedStateHandle: SavedStateHandle
-): ViewModel() {
+) : ViewModel() {
 
     private val guestAttendeeId: String = checkNotNull(savedStateHandle["attendeeId"])
 
@@ -53,24 +53,24 @@ class AttendeeDetailViewModel @Inject constructor(
                     // and observing would be impossible anyway (no uid to build the request ID
                     // from).
                     val initialButtonState =
-                        if (attendee.authUid.isBlank()) ContactRequestButtonState.GuestHasNoAccount
-                        else ContactRequestButtonState.Unknown
+                        if (attendee.authUid.isBlank()) {
+                            ContactRequestButtonState.GuestHasNoAccount
+                        } else {
+                            ContactRequestButtonState.Unknown
+                        }
                     _uiState.value = AttendeeDetailUiState.Success(
                         attendee,
                         initialButtonState
                     )
                     observeContactRequestState()
-                }
-                else {
+                } else {
                     _uiState.value = AttendeeDetailUiState.Error("Attendee not found")
                 }
-            }
-            catch (e: CancellationException) {
+            } catch (e: CancellationException) {
                 // leaving the screen cancels the scope: not an error, and must not become Error
                 // state
                 throw e
-            }
-            catch (e: Exception) {
+            } catch (e: Exception) {
                 logger.e(
                     "Error loading attendee detail",
                     e
@@ -103,12 +103,12 @@ class AttendeeDetailViewModel @Inject constructor(
                 getContactRequestStateUseCase(
                     currentAuthUid = currentAuthUid,
                     otherAuthUid = otherAuthUid
-                ).collect {buttonState ->
-                        val current = _uiState.value
-                        if (current is AttendeeDetailUiState.Success) {
-                            _uiState.value = current.copy(contactButtonState = buttonState)
-                        }
+                ).collect { buttonState ->
+                    val current = _uiState.value
+                    if (current is AttendeeDetailUiState.Success) {
+                        _uiState.value = current.copy(contactButtonState = buttonState)
                     }
+                }
             } catch (e: CancellationException) {
                 throw e // leaving the screen cancels the scope: that's not an error to report
             } catch (e: Exception) {
@@ -136,19 +136,17 @@ class AttendeeDetailViewModel @Inject constructor(
                 immediately and returns true/false whether it worked — it doesn't pause the
                 coroutine.*/
                 _errorEvent.tryEmit("Error sending contact request ${it.message}")
-                }
-
+            }
         }
-
     }
 
-    fun updateContactRequest(status: ContactRequestStatus){
+    fun updateContactRequest(status: ContactRequestStatus) {
         viewModelScope.launch {
             val (currentAuthUid, otherAuthUid) = authUidPairOrNull() ?: return@launch
             updateContactRequestUseCase(
                 currentAuthUid,
                 otherAuthUid,
-                status=status
+                status = status
             ).onFailure {
                 logger.e("Error update contact request", it)
                 /* tryEmit() is the non-suspend version of emit(). It tries to send the value
@@ -156,8 +154,6 @@ class AttendeeDetailViewModel @Inject constructor(
                 coroutine.*/
                 _errorEvent.tryEmit("Error update contact request ${it.message}")
             }
-
         }
     }
-
 }

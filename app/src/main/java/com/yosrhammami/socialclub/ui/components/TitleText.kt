@@ -84,10 +84,7 @@ fun CaptionText(
 }
 
 @Composable
-fun ErrorText(
-    text: String,
-    modifier: Modifier = Modifier
-) {
+fun ErrorText(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodySmall,

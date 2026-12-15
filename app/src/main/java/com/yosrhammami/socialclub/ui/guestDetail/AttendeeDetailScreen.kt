@@ -74,7 +74,7 @@ fun AttendeeDetailScreen(
                 onMessageClick(
                     attendee.authUid,
                     attendee.fullName,
-                    attendee.photoUrl.ifBlank { null },
+                    attendee.photoUrl.ifBlank { null }
                 )
             }
         },

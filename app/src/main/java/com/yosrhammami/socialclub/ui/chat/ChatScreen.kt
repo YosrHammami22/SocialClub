@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
@@ -39,20 +40,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -69,10 +69,7 @@ import com.yosrhammami.socialclub.ui.theme.Spacing
 import com.yosrhammami.socialclub.ui.theme.preview.ThemePreviews
 
 @Composable
-fun ChatScreen(
-    onBack: () -> Unit,
-    viewModel: ChatViewModel = hiltViewModel(),
-) {
+fun ChatScreen(onBack: () -> Unit, viewModel: ChatViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     // AC6: a failed send is a one-off event, not a state, so it's collected here and shown once
@@ -92,9 +89,10 @@ fun ChatScreen(
         draft = viewModel.draft,
         onTextChange = viewModel::onTextChange,
         onSend = viewModel::onSend,
-        onBack = onBack,
+        onBack = onBack
     )
 }
+
 // Stateless — pure UI, previewable, no ViewModel/Hilt involved
 @Composable
 fun ChatContent(
@@ -153,9 +151,11 @@ fun ChatContent(
                 onTextChange = onTextChange,
                 onSend = onSend
             )
+
             // The notice takes the input bar's place: the reason sits exactly where the user
             // would otherwise try to type.
             is ChatUiState.Blocked -> BlockedNotice(receiverName = receiverName)
+
             // Loading/Error: a message typed before the conversation is known has nowhere
             // reliable to go. The input bar normally owns the nav-bar inset, so keep that.
             ChatUiState.Loading, is ChatUiState.Error -> Spacer(Modifier.navigationBarsPadding())
@@ -222,11 +222,7 @@ private fun EmptyConversation(receiverName: String) {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ChatTopBar(
-    receiverName: String,
-    receiverPhotoUrl: String?,
-    onBack: () -> Unit
-) {
+private fun ChatTopBar(receiverName: String, receiverPhotoUrl: String?, onBack: () -> Unit) {
     TopAppBar(
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -287,10 +283,7 @@ private fun MessageList(
 }
 
 @Composable
-private fun MessageBubble(
-    message: MessageUi,
-    receiverName: String
-) {
+private fun MessageBubble(message: MessageUi, receiverName: String) {
     val containerColor: Color
     val contentColor: Color
     val shape: RoundedCornerShape
@@ -381,11 +374,7 @@ private fun MessageBubble(
 }
 
 @Composable
-private fun ChatInputBar(
-    draft: String,
-    onTextChange: (String) -> Unit,
-    onSend: () -> Unit
-) {
+private fun ChatInputBar(draft: String, onTextChange: (String) -> Unit, onSend: () -> Unit) {
     // Blank = empty or whitespace only: sending "   " would create an invisible bubble.
     val canSend = draft.isNotBlank()
 

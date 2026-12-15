@@ -4,7 +4,7 @@ import com.yosrhammami.socialclub.domain.model.Gender
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class PersonDtoTest{
+class PersonDtoTest {
     @Test
     fun `toDomain maps DTO fields correctly`() {
         val dto = PersonDto(
@@ -21,7 +21,6 @@ class PersonDtoTest{
         assertEquals("Jane Doe", person.fullName)
         assertEquals("Paris", person.city)
         assertEquals(29, person.age)
-        assertEquals(Gender.FEMALE,person.gender)
+        assertEquals(Gender.FEMALE, person.gender)
     }
-
 }

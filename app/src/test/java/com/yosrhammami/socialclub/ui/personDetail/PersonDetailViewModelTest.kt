@@ -20,18 +20,28 @@ class PersonDetailViewModelTest {
 
     private val fakeRepository = FakePersonRepository()
     private val getPersonDetailUseCase = GetPersonDetailUseCase(fakeRepository)
-    private val fakeGenerateIcebreaker= FakeGenerateIcebreaker()
-    private val fakeLogger = FakeLogger()   // <- no Android framework involved at all
-
+    private val fakeGenerateIcebreaker = FakeGenerateIcebreaker()
+    private val fakeLogger = FakeLogger() // <- no Android framework involved at all
 
     @Test
     fun `when person exists, uiState becomes Success`() = runTest {
         // Arrange
-        val jane = Person(id = "1", fullName = "Jane Doe", email = "jane@test.com", city = "Paris", country = "France", age = 29, photoUrl = "", gender = Gender.UNKNOWN)
+        val jane =
+            Person(
+                id = "1",
+                fullName = "Jane Doe",
+                email = "jane@test.com",
+                city = "Paris",
+                country = "France",
+                age = 29,
+                photoUrl = "",
+                gender = Gender.UNKNOWN
+            )
         fakeRepository.peopleToReturn = listOf(jane)
 
         // Act
-        val viewModel = PersonDetailViewModel(getPersonDetailUseCase,fakeGenerateIcebreaker,fakeLogger)
+        val viewModel =
+            PersonDetailViewModel(getPersonDetailUseCase, fakeGenerateIcebreaker, fakeLogger)
         viewModel.loadPerson("1")
 
         // Assert
@@ -46,7 +56,8 @@ class PersonDetailViewModelTest {
         fakeRepository.peopleToReturn = emptyList()
 
         // Act
-        val viewModel = PersonDetailViewModel(getPersonDetailUseCase,fakeGenerateIcebreaker,fakeLogger)
+        val viewModel =
+            PersonDetailViewModel(getPersonDetailUseCase, fakeGenerateIcebreaker, fakeLogger)
         viewModel.loadPerson("nonexistent-id")
 
         // Assert
@@ -54,13 +65,15 @@ class PersonDetailViewModelTest {
         assertTrue(state is PersonDetailUiState.Error)
         assertEquals("Person not found", (state as PersonDetailUiState.Error).message)
     }
+
     @Test
     fun `when repository throws, uiState becomes Error`() = runTest {
         // Arrange
         fakeRepository.shouldThrowError = true
 
         // Act
-        val viewModel = PersonDetailViewModel(getPersonDetailUseCase,fakeGenerateIcebreaker,fakeLogger)
+        val viewModel =
+            PersonDetailViewModel(getPersonDetailUseCase, fakeGenerateIcebreaker, fakeLogger)
         viewModel.loadPerson("1")
 
         // Assert

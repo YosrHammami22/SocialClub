@@ -1,10 +1,8 @@
 package com.yosrhammami.socialclub.domain.model
 
 sealed interface AttendeeWithRegistrationsResult {
-    data class Found(
-        val attendee: Attendee,
-        val registrations: List<RegistrationWithEvent>
-    ) : AttendeeWithRegistrationsResult
+    data class Found(val attendee: Attendee, val registrations: List<RegistrationWithEvent>) :
+        AttendeeWithRegistrationsResult
     object AttendeeNotFound : AttendeeWithRegistrationsResult
 }
 
