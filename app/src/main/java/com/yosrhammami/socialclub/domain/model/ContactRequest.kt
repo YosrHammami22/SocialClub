@@ -2,9 +2,9 @@ package com.yosrhammami.socialclub.domain.model
 
 data class ContactRequest(
     val id: String,
-    val senderAuthUid: String,      // Firebase Auth UID of the attendee who sent it
-    val receiverAuthUid: String,    // Firebase Auth UID of the attendee receiving it
-   // val message: String,
+    val senderAuthUid: String, // Firebase Auth UID of the attendee who sent it
+    val receiverAuthUid: String, // Firebase Auth UID of the attendee receiving it
+    // val message: String,
     val status: ContactRequestStatus,
     val createdAt: Long
 ) {
@@ -14,12 +14,20 @@ data class ContactRequest(
      * if [actorAuthUid] isn't the receiver, the request was already answered, or [newStatus] isn't
      * an answer. Pure: it may run more than once inside a retried Firestore transaction.
      */
-    fun respond(actorAuthUid: String, newStatus: ContactRequestStatus): Result<ContactRequest> = when {
-        newStatus == ContactRequestStatus.PENDING -> Result.failure(ContactRequestException.InvalidResponse())
-        actorAuthUid != receiverAuthUid -> Result.failure(ContactRequestException.NotReceiver())
-        status != ContactRequestStatus.PENDING -> Result.failure(ContactRequestException.AlreadyAnswered())
-        else -> Result.success(copy(status = newStatus))
-    }
+    fun respond(actorAuthUid: String, newStatus: ContactRequestStatus): Result<ContactRequest> =
+        when {
+            newStatus == ContactRequestStatus.PENDING -> Result.failure(
+                ContactRequestException.InvalidResponse()
+            )
+
+            actorAuthUid != receiverAuthUid -> Result.failure(ContactRequestException.NotReceiver())
+
+            status != ContactRequestStatus.PENDING -> Result.failure(
+                ContactRequestException.AlreadyAnswered()
+            )
+
+            else -> Result.success(copy(status = newStatus))
+        }
 
     companion object {
 
@@ -41,10 +49,15 @@ data class ContactRequest(
             if (existing != null) {
                 val refusal = when (existing.status) {
                     ContactRequestStatus.PENDING -> ContactRequestException.AlreadyPending()
+
                     ContactRequestStatus.ACCEPTED -> ContactRequestException.AlreadyConnected()
+
                     ContactRequestStatus.DECLINED ->
-                        if (existing.receiverAuthUid == senderAuthUid) null
-                        else ContactRequestException.CannotResend()
+                        if (existing.receiverAuthUid == senderAuthUid) {
+                            null
+                        } else {
+                            ContactRequestException.CannotResend()
+                        }
                 }
                 if (refusal != null) return Result.failure(refusal)
             }
@@ -58,7 +71,6 @@ data class ContactRequest(
                 )
             )
         }
-
     }
 }
 

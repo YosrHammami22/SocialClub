@@ -4,7 +4,7 @@ sealed interface FirstConnectionResult {
     object AttendeeNotFound : FirstConnectionResult
 
     // The attendee exists but has no Firebase Auth account yet (authUid is empty).
-    data class NeedsPassword(val attendee: Attendee) : FirstConnectionResult // Create PasseWord 
+    data class NeedsPassword(val attendee: Attendee) : FirstConnectionResult // Create PasseWord
 
     // The attendee has an account, but this device has no session for it
     // (reinstall, new device, cleared data, or another account signed in).

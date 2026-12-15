@@ -54,7 +54,7 @@ class SettingsViewModelTest {
         val viewModel = createViewModel()
 
         viewModel.onLogoutClick()
-        viewModel.onLogoutClick()   // user taps twice quickly
+        viewModel.onLogoutClick() // user taps twice quickly
 
         coVerify(exactly = 1) { logoutUseCase() }
         gate.complete(Unit)

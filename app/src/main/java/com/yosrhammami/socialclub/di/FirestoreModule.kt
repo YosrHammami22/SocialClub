@@ -21,10 +21,9 @@ object FirestoreModule {
      */
     @Provides
     @Singleton
-    fun provideFirestoreSettings(): FirebaseFirestoreSettings =
-        FirebaseFirestoreSettings.Builder()
-            .setLocalCacheSettings(memoryCacheSettings { })
-            .build()
+    fun provideFirestoreSettings(): FirebaseFirestoreSettings = FirebaseFirestoreSettings.Builder()
+        .setLocalCacheSettings(memoryCacheSettings { })
+        .build()
 
     // Settings must be applied before the first read/write; Hilt providing this singleton is that first use.
     @Provides

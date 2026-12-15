@@ -21,7 +21,7 @@ class PersonRepositoryImplTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
     private val fakeApiService = FakeRandomUserApiService()
-    private val fakeLogger = FakeLogger()   // <- no Android framework involved at all
+    private val fakeLogger = FakeLogger() // <- no Android framework involved at all
 
     @Test
     fun `getPersonById returns null when cache is empty`() = runTest {
@@ -48,8 +48,8 @@ class PersonRepositoryImplTest {
         fakeApiService.responseToReturn = RandomUserResponse(results = listOf(dto))
 
         val repo = PersonRepositoryImpl(fakeApiService, fakeLogger)
-        repo.getPeople(1)                          // populates the cache
-        val result = repo.getPersonById("uuid-1")  // should now find it
+        repo.getPeople(1) // populates the cache
+        val result = repo.getPersonById("uuid-1") // should now find it
 
         assertEquals("Jane Doe", result?.fullName)
     }

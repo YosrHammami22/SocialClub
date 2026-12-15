@@ -8,7 +8,12 @@ import timber.log.Timber
 
 class TimberLoggerTest {
 
-    private data class Entry(val priority: Int, val tag: String?, val message: String, val t: Throwable?)
+    private data class Entry(
+        val priority: Int,
+        val tag: String?,
+        val message: String,
+        val t: Throwable?
+    )
 
     // A recording Tree instead of DebugTree: DebugTree writes to android.util.Log,
     // which isn't available in JVM unit tests.

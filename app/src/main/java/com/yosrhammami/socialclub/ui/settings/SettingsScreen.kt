@@ -54,7 +54,6 @@ fun SettingsContent(
     modifier: Modifier = Modifier,
     onNavigationItemClick: (AppNavigationBarItem) -> Unit = {}
 ) {
-
     val isLoggingOut = uiState is SettingsUiState.LoggingOut
     Column(modifier = modifier.fillMaxSize()) {
         // Title only, no Back button (AC8, revised): Settings is reached from the bottom bar like
@@ -98,8 +97,6 @@ fun SettingsContent(
             )
         }
     }
-
-
 }
 
 @ThemePreviews

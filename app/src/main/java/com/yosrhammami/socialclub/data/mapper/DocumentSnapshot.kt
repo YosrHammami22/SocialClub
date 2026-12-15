@@ -17,6 +17,6 @@ fun DocumentSnapshot.toMessage(): Message? {
         senderUid = dto.senderUid,
         text = dto.text,
         sentAt = sentAt.toDate().time,
-        isPending = metadata.hasPendingWrites(),
+        isPending = metadata.hasPendingWrites()
     )
 }

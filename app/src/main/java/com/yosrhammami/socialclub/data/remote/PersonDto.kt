@@ -1,11 +1,9 @@
 package com.yosrhammami.socialclub.data.remote
 
-data class RandomUserResponse(
-    val results: List<PersonDto>
-)
+data class RandomUserResponse(val results: List<PersonDto>)
 
 data class PersonDto(
-    val gender: String?=null,
+    val gender: String? = null,
     val name: NameDto,
     val email: String,
     val location: LocationDto,

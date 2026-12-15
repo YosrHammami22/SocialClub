@@ -21,9 +21,8 @@ class AttendeeRepositoryImpl @Inject constructor(
         return dto.toDomain()
     }
 
-    override suspend fun linkAuthUid(attendeeId: String, authUid: String): Result<Unit> {
-        return runSuspendCatching {
+    override suspend fun linkAuthUid(attendeeId: String, authUid: String): Result<Unit> =
+        runSuspendCatching {
             remoteDataSource.updateAuthUid(attendeeId, authUid)
         }
-    }
 }

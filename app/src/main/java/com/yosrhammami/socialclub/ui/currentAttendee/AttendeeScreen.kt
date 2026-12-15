@@ -118,20 +118,20 @@ fun AttendeeContent(
 }
 
 @Composable
-fun AttendeeHeader(
-    attendee: Attendee,
-    onSettingsClick: () -> Unit
-) {
+fun AttendeeHeader(attendee: Attendee, onSettingsClick: () -> Unit) {
     val placeholder = attendee.gender.toPlaceholderDrawable()
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(Spacing.md),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
 
     ) {
-        TitleText(modifier = Modifier.padding(top= Spacing.xs), text = "Hello, ${attendee.fullName.substringBefore(" ")}")
+        TitleText(
+            modifier = Modifier.padding(top = Spacing.xs),
+            text = "Hello, ${attendee.fullName.substringBefore(" ")}"
+        )
        /* Row(verticalAlignment = Alignment.CenterVertically) {
             // Entry point to Settings (and so to Logout). The avatar is the button, so it carries
             // the "Settings" name: TalkBack announces "Settings, button" with a photo or initials.
@@ -161,7 +161,8 @@ fun AttendeeScreenPreviews() {
     )
     AttendeeHeader(
         attendee,
-        onSettingsClick = {})
+        onSettingsClick = {}
+    )
 }
 
 /**

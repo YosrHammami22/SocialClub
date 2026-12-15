@@ -100,7 +100,11 @@ class ContactRequestDtoTest {
     @Test
     fun `missing status field throws instead of defaulting to PENDING`() {
         val error = assertThrows(IllegalArgumentException::class.java) {
-            ContactRequestDto(id = "uidAlice_uidBob", senderAuthUid = "uidAlice", receiverAuthUid = "uidBob").toDomain()
+            ContactRequestDto(
+                id = "uidAlice_uidBob",
+                senderAuthUid = "uidAlice",
+                receiverAuthUid = "uidBob"
+            ).toDomain()
         }
 
         assertEquals("Unknown ContactRequest status: ''", error.message)

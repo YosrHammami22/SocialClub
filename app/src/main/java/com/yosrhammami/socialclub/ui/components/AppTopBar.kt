@@ -28,7 +28,7 @@ fun AppTopBar(
     title: String,
     modifier: Modifier = Modifier,
     onBackClick: (() -> Unit)? = null,
-    enabled: Boolean=true
+    enabled: Boolean = true
 ) {
     TopAppBar(
         title = {
@@ -45,7 +45,7 @@ fun AppTopBar(
             if (onBackClick != null) {
                 // IconButton gives the 48dp touch target; the contentDescription is
                 // announced by TalkBack as "Back, button".
-                IconButton(enabled = enabled, onClick = onBackClick ) {
+                IconButton(enabled = enabled, onClick = onBackClick) {
                     Icon(
                         painter = painterResource(R.drawable.ic_arrow_back),
                         contentDescription = stringResource(R.string.navigate_back)

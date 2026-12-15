@@ -8,18 +8,18 @@ import com.yosrhammami.socialclub.domain.usecase.GetPersonDetailUseCase
 import com.yosrhammami.socialclub.ui.personDetail.uiState.IcebreakerUiState
 import com.yosrhammami.socialclub.ui.personDetail.uiState.PersonDetailUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class PersonDetailViewModel @Inject constructor(
     private val getPersonDetailUseCase: GetPersonDetailUseCase,
     private val generateIcebreakerUseCase: GenerateIcebreakerUseCase,
     private val logger: Logger
-): ViewModel() {
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow<PersonDetailUiState>(PersonDetailUiState.Loading)
     val uiState: StateFlow<PersonDetailUiState> = _uiState.asStateFlow()
@@ -36,20 +36,17 @@ class PersonDetailViewModel @Inject constructor(
                 if (person != null) {
                     logger.i("Person loaded: ${person?.fullName}")
                     _uiState.value = PersonDetailUiState.Success(person)
-                }
-                else {
+                } else {
                     logger.i("Person not found")
                     _uiState.value = PersonDetailUiState.Error("Person not found")
                 }
-            }
-            catch (e: Exception) {
+            } catch (e: Exception) {
                 logger.e(
                     "Error loading person",
                     e
                 )
                 _uiState.value = PersonDetailUiState.Error(e.message ?: "Unknown error")
             }
-
         }
     }
 
@@ -62,17 +59,13 @@ class PersonDetailViewModel @Inject constructor(
                 val icebreakerText = generateIcebreakerUseCase(person)
                 logger.i("Icebreaker generated: $icebreakerText")
                 _icebreakerState.value = IcebreakerUiState.Success(icebreakerText)
-
-            }
-            catch (e: Exception) {
+            } catch (e: Exception) {
                 logger.e(
                     "Error generating icebreaker",
                     e
                 )
                 _icebreakerState.value = IcebreakerUiState.Error(e.message ?: "Failed to generate")
             }
-
         }
-
     }
 }

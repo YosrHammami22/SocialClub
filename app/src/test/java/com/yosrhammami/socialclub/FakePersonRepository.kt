@@ -3,7 +3,7 @@ package com.yosrhammami.socialclub
 import com.yosrhammami.socialclub.domain.model.Person
 import com.yosrhammami.socialclub.domain.repository.PersonRepository
 
-class FakePersonRepository: PersonRepository {
+class FakePersonRepository : PersonRepository {
 
     var peopleToReturn: List<Person> = emptyList()
     var shouldThrowError: Boolean = false
@@ -15,8 +15,5 @@ class FakePersonRepository: PersonRepository {
         return peopleToReturn
     }
 
-    override suspend fun getPersonById(id: String): Person? {
-        return peopleToReturn.find {it.id == id}
-    }
-
+    override suspend fun getPersonById(id: String): Person? = peopleToReturn.find { it.id == id }
 }

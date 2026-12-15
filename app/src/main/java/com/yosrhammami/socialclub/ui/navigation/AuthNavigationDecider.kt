@@ -12,7 +12,11 @@ in yet) from looking like an expired session (AC7); wasDeliberateLogout silences
  */
 object AuthNavigationDecider {
 
-    fun decide(wasLoggedIn: Boolean, isLoggedIn: Boolean, wasDeliberateLogout: Boolean): AuthNavigation {
+    fun decide(
+        wasLoggedIn: Boolean,
+        isLoggedIn: Boolean,
+        wasDeliberateLogout: Boolean
+    ): AuthNavigation {
         if (!wasLoggedIn || isLoggedIn) return AuthNavigation.None
         return AuthNavigation.ToSignIn(showSessionExpired = !wasDeliberateLogout)
     }

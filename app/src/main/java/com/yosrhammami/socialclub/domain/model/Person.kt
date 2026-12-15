@@ -8,8 +8,10 @@ data class Person(
     val country: String,
     val age: Int,
     val photoUrl: String,
-    val gender: Gender= Gender.UNKNOWN
+    val gender: Gender = Gender.UNKNOWN
 )
 enum class Gender {
-    MALE, FEMALE, UNKNOWN
+    MALE,
+    FEMALE,
+    UNKNOWN
 }

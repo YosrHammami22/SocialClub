@@ -3,9 +3,9 @@ package com.yosrhammami.socialclub.domain.usecase
 import com.yosrhammami.socialclub.core.util.runSuspendCatching
 import com.yosrhammami.socialclub.domain.repository.AttendeeRepository
 import com.yosrhammami.socialclub.domain.repository.AuthRepository
+import javax.inject.Inject
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 class CreateAttendeeAccountUseCase @Inject constructor(
     private val attendeeRepository: AttendeeRepository,

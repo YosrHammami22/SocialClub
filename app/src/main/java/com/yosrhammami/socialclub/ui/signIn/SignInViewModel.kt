@@ -7,18 +7,18 @@ import com.yosrhammami.socialclub.core.util.Logger
 import com.yosrhammami.socialclub.domain.model.AuthException
 import com.yosrhammami.socialclub.domain.usecase.SignInUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class SignInViewModel @Inject constructor(
     private val signInUseCase: SignInUseCase,
     private val logger: Logger,
     savedStateHandle: SavedStateHandle
-): ViewModel() {
+) : ViewModel() {
 
     val email: String = checkNotNull(savedStateHandle["email"])
 

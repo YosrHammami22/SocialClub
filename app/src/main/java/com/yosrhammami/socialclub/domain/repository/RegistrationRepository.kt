@@ -1,6 +1,5 @@
 package com.yosrhammami.socialclub.domain.repository
 
-
 import com.yosrhammami.socialclub.domain.model.Registration
 
 interface RegistrationRepository {

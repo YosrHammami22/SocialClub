@@ -21,21 +21,19 @@ class AuthRepositoryImpl @Inject constructor(
     private val errorMonitor: ErrorMonitor
 ) : AuthRepository {
 
-    override suspend fun createAccount(email: String, password: String): Result<String> {
-        return runSuspendCatching {
+    override suspend fun createAccount(email: String, password: String): Result<String> =
+        runSuspendCatching {
             remoteDataSource.createAccount(email, password)
         }.recoverCatching { throw it.toAuthException() }
             // Firebase signs the new user in, so reports are linked to them from now on (monitoring AC8).
             .onSuccess { uid -> errorMonitor.setUserId(uid) }
-    }
 
-    override suspend fun signIn(email: String, password: String): Result<String> {
-        return runSuspendCatching {
+    override suspend fun signIn(email: String, password: String): Result<String> =
+        runSuspendCatching {
             remoteDataSource.signIn(email, password)
         }.recoverCatching { throw it.toSignInException() }
             // The Auth UID, never the email: reports must not carry personal data (monitoring AC8, C3).
             .onSuccess { uid -> errorMonitor.setUserId(uid) }
-    }
 
     // Also cleared here, not only in logout(): SignInUseCase calls signOut() alone when it rejects
     // a mismatched account, and later reports must not stay linked to that account (monitoring AC8).
@@ -61,14 +59,12 @@ class AuthRepositoryImpl @Inject constructor(
 
     override fun currentUserUid(): String? = remoteDataSource.currentUserUid()
 
-    override suspend fun deleteCurrentAccount(): Result<Unit> {
-        return runSuspendCatching {
-            remoteDataSource.deleteCurrentAccount()
-        }
-            // Used as the rollback of a failed account creation: reports must not stay linked to an
-            // account that no longer exists (monitoring AC8).
-            .onSuccess { errorMonitor.setUserId(null) }
+    override suspend fun deleteCurrentAccount(): Result<Unit> = runSuspendCatching {
+        remoteDataSource.deleteCurrentAccount()
     }
+        // Used as the rollback of a failed account creation: reports must not stay linked to an
+        // account that no longer exists (monitoring AC8).
+        .onSuccess { errorMonitor.setUserId(null) }
 
     /*
     Only the `else` branch is reported to the ErrorMonitor: every named branch is an expected outcome
@@ -79,9 +75,13 @@ class AuthRepositoryImpl @Inject constructor(
     // WeakPassword is a subclass of InvalidCredentials in the Firebase SDK, so it must be checked first.
     private fun Throwable.toAuthException(): AuthException = when (this) {
         is FirebaseAuthWeakPasswordException -> AuthException.WeakPassword(this)
+
         is FirebaseAuthUserCollisionException -> AuthException.EmailAlreadyInUse(this)
+
         is FirebaseAuthInvalidCredentialsException -> AuthException.InvalidEmail(this)
+
         is FirebaseNetworkException -> AuthException.Network(this)
+
         else -> {
             errorMonitor.recordException(this)
             AuthException.Unknown(this)
@@ -94,8 +94,11 @@ class AuthRepositoryImpl @Inject constructor(
      */
     private fun Throwable.toSignInException(): AuthException = when (this) {
         is FirebaseAuthInvalidCredentialsException -> AuthException.InvalidCredentials(this)
+
         is FirebaseTooManyRequestsException -> AuthException.TooManyAttempts(this)
+
         is FirebaseNetworkException -> AuthException.Network(this)
+
         // Same rule as toAuthException: only the unexpected case is reported.
         else -> {
             errorMonitor.recordException(this)

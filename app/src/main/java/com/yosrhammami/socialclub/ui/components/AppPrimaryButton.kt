@@ -1,6 +1,5 @@
 package com.yosrhammami.socialclub.ui.components
 
-
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Button
@@ -44,8 +43,6 @@ fun AppPrimaryButton(
         }
     }
 }
-
-
 
 @ThemePreviews
 @Composable

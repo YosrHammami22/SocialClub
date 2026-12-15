@@ -13,7 +13,5 @@ import javax.inject.Singleton
 abstract class EventRepositoryModule {
     @Binds
     @Singleton
-    abstract fun bindEventRepository(
-        impl: EventRepositoryImpl
-    ): EventRepository
+    abstract fun bindEventRepository(impl: EventRepositoryImpl): EventRepository
 }

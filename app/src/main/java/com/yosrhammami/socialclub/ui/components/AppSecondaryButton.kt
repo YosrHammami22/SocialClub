@@ -39,4 +39,3 @@ fun PreviewAppSecondaryButton() {
         AppSecondaryButton(text = "Text button", onClick = {})
     }
 }
-

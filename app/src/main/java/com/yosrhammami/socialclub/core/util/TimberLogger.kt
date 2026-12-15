@@ -1,7 +1,7 @@
 package com.yosrhammami.socialclub.core.util
 
-import timber.log.Timber
 import javax.inject.Inject
+import timber.log.Timber
 
 /**
  * Production [Logger], backed by Timber.

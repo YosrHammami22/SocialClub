@@ -42,21 +42,22 @@ class AuthRepositoryImplTest {
     )
 
     @Test
-    fun `when signOut is called, session is already cleared and logout is marked deliberate`() = runTest {
-        // ADAPT: use the real setter name from your SessionManager.
-        sessionManager.setAttendee(mockk<Attendee>())
+    fun `when signOut is called, session is already cleared and logout is marked deliberate`() =
+        runTest {
+            // ADAPT: use the real setter name from your SessionManager.
+            sessionManager.setAttendee(mockk<Attendee>())
 
-        var attendeeAtSignOut: Attendee? = mockk()
-        var deliberateAtSignOut = false
-        every { remoteDataSource.signOut() } answers {
-            attendeeAtSignOut = sessionManager.currentAttendee.value
-            deliberateAtSignOut = logoutFlag.consume()
+            var attendeeAtSignOut: Attendee? = mockk()
+            var deliberateAtSignOut = false
+            every { remoteDataSource.signOut() } answers {
+                attendeeAtSignOut = sessionManager.currentAttendee.value
+                deliberateAtSignOut = logoutFlag.consume()
+            }
+
+            repository.logout()
+
+            verify(exactly = 1) { remoteDataSource.signOut() }
+            assertNull("Session must be cleared BEFORE signOut()", attendeeAtSignOut)
+            assertTrue("Logout must be marked deliberate BEFORE signOut()", deliberateAtSignOut)
         }
-
-        repository.logout()
-
-        verify(exactly = 1) { remoteDataSource.signOut() }
-        assertNull("Session must be cleared BEFORE signOut()", attendeeAtSignOut)
-        assertTrue("Logout must be marked deliberate BEFORE signOut()", deliberateAtSignOut)
-    }
 }

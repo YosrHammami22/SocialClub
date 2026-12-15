@@ -11,9 +11,8 @@ import javax.inject.Inject
  * [FirebaseCrashlytics] is injected rather than read with `getInstance()`
  * inside each method, so a test can pass a mock and verify the delegation.
  */
-class FirebaseErrorMonitor @Inject constructor(
-    private val crashlytics: FirebaseCrashlytics,
-) : ErrorMonitor {
+class FirebaseErrorMonitor @Inject constructor(private val crashlytics: FirebaseCrashlytics) :
+    ErrorMonitor {
 
     override fun recordException(throwable: Throwable) {
         crashlytics.recordException(throwable)

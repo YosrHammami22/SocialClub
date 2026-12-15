@@ -4,13 +4,13 @@ import androidx.lifecycle.ViewModel
 import com.yosrhammami.socialclub.data.session.DeliberateLogoutFlag
 import com.yosrhammami.socialclub.data.session.SessionManager
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.scan
-import javax.inject.Inject
 
 /*
 The one place that reacts to the user becoming logged out, whatever the reason (plan.md: the Settings

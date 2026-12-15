@@ -12,9 +12,7 @@ import timber.log.Timber
  * error is reported directly, so ErrorMonitor stays the single entry point and a logged error isn't
  * reported twice (AC10).
  */
-class CrashlyticsTree(
-    private val errorMonitor: ErrorMonitor
-) : Timber.Tree() {
+class CrashlyticsTree(private val errorMonitor: ErrorMonitor) : Timber.Tree() {
 
     override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
         if (priority < Log.WARN) return

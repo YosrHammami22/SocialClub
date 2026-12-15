@@ -12,6 +12,7 @@ import com.yosrhammami.socialclub.domain.repository.AuthRepository
 import com.yosrhammami.socialclub.domain.usecase.ObserveMessagesUseCase
 import com.yosrhammami.socialclub.domain.usecase.SendMessageUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,7 +22,6 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class ChatViewModel @Inject constructor(
@@ -29,7 +29,7 @@ class ChatViewModel @Inject constructor(
     private val sendMessageUseCase: SendMessageUseCase,
     authRepository: AuthRepository,
     private val logger: Logger,
-    savedStateHandle: SavedStateHandle,
+    savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
     // ① ChatRoute arguments (keys = ChatRoute property names). Read by key, like the other
@@ -70,7 +70,7 @@ class ChatViewModel @Inject constructor(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = ChatUiState.Loading,
+            initialValue = ChatUiState.Loading
         )
 
     fun onTextChange(text: String) {

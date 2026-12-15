@@ -26,21 +26,18 @@ import com.yosrhammami.socialclub.ui.theme.preview.ThemePreviews
 import com.yosrhammami.socialclub.ui.util.toPlaceholderDrawable
 
 @Composable
-fun PersonListItem(
-    person: Person,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
+fun PersonListItem(person: Person, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val placeholder = person.gender.toPlaceholderDrawable()
 
-    Row(modifier = modifier
-        .fillMaxWidth()
-        .clickable(onClickLabel = "View ${person.fullName}'s profile") {onClick()}
-        .padding(
-            horizontal = 16.dp,
-            vertical = 10.dp
-        )
-        .semantics(mergeDescendants = true) {},   // <- groups children into one accessible unit,
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClickLabel = "View ${person.fullName}'s profile") { onClick() }
+            .padding(
+                horizontal = 16.dp,
+                vertical = 10.dp
+            )
+            .semantics(mergeDescendants = true) {}, // <- groups children into one accessible unit,
         verticalAlignment = Alignment.CenterVertically
     ) {
         AsyncImage(
@@ -78,17 +75,19 @@ fun PersonListItem(
 fun PersonListItemPreview() {
     SocialClubTheme {
         Surface {
-            PersonListItem(person = Person(
-                id = "1",
-                fullName = "Jane Doe",
-                email = "jane@test.com",
-                city = "Paris",
-                country = "France",
-                age = 29,
-                photoUrl = "https://randomuser.me/api/portraits/women/44.jpg",
-                gender = Gender.UNKNOWN
-            ),
-                onClick = {})
+            PersonListItem(
+                person = Person(
+                    id = "1",
+                    fullName = "Jane Doe",
+                    email = "jane@test.com",
+                    city = "Paris",
+                    country = "France",
+                    age = 29,
+                    photoUrl = "https://randomuser.me/api/portraits/women/44.jpg",
+                    gender = Gender.UNKNOWN
+                ),
+                onClick = {}
+            )
         }
     }
 }

@@ -11,11 +11,12 @@ import kotlinx.coroutines.flow.flowOf
 class FakeContactRequestRepository : ContactRequestRepository {
 
     val requests = mutableMapOf<String, ContactRequest>()
-    var failure: Throwable? = null  // simulates Firestore itself failing (network, permission)
+    var failure: Throwable? = null // simulates Firestore itself failing (network, permission)
 
-    override fun observeContactRequest(senderAuthUid: String, receiverAuthUid: String): Flow<ContactRequest?> {
-        return flowOf(requests[pairIdOf(senderAuthUid, receiverAuthUid)])
-    }
+    override fun observeContactRequest(
+        senderAuthUid: String,
+        receiverAuthUid: String
+    ): Flow<ContactRequest?> = flowOf(requests[pairIdOf(senderAuthUid, receiverAuthUid)])
 
     override suspend fun modifyAtomically(
         id: String,
