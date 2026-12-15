@@ -1,7 +1,7 @@
 package com.yosrhammami.socialclub.data.remote
 
 import com.yosrhammami.socialclub.domain.model.Gender
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class PersonDtoTest{

@@ -9,12 +9,15 @@ import org.junit.rules.TestWatcher
 import org.junit.runner.Description
 
 /*
-Real ViewModels use viewModelScope, which internally runs on Dispatchers.Main. In a JVM unit test (no real Android device), Dispatchers.Main doesn't exist by default — you need to swap it for a test dispatcher. This is a well-known, reusable piece of boilerplate:
+Real ViewModels use viewModelScope, which internally runs on Dispatchers.Main. In a JVM unit test
+(no real Android device), Dispatchers.Main doesn't exist by default — you need to swap it for a
+test dispatcher. This is a well-known, reusable piece of boilerplate:
  */
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainDispatcherRule(
-    private val testDispatcher: TestDispatcher = UnconfinedTestDispatcher() // runs coroutine work eagerly, immediately when launche
+    // runs coroutine work eagerly, immediately when launche
+    private val testDispatcher: TestDispatcher = UnconfinedTestDispatcher()
 ) : TestWatcher() {
 
     override fun starting(description: Description) {

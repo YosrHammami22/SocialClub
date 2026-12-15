@@ -43,7 +43,8 @@ class CreatePasswordViewModelTest {
     }
 
     @Test
-    fun `when confirmation differs, confirmPasswordError is set and no account is created`() = runTest {
+    fun `when confirmation differs, confirmPasswordError is set and no account is created`() =
+        runTest {
         val viewModel = createViewModel()
         viewModel.onPasswordChanged("sunny-Harbor42")
         viewModel.onConfirmPasswordChanged("sunny-Harbor43")

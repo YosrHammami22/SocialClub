@@ -32,7 +32,8 @@ class HomeViewModel @Inject constructor(
     }
 
     // A plain Kotlin Regex instead of android.util.Patterns: Patterns.EMAIL_ADDRESS is null in JVM
-    // unit tests (same family of problem as the old static logger), which made this ViewModel untestable.
+    // unit tests (same family of problem as the old static logger), which made this ViewModel
+    // untestable.
     private fun isValidEmail(email: String): Boolean {
         return EMAIL_REGEX.matches(email)
     }
@@ -50,7 +51,10 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.value = FindAttendeeUiState.Loading
             try {
-                logger.i("Checking first connection for email $currentEmail  ${checkFirstConnectionUseCase(currentEmail).toString()}")
+                logger.i(
+                    "Checking first connection for email $currentEmail  " +
+                        "${checkFirstConnectionUseCase(currentEmail).toString()}"
+                )
                 when (val result = checkFirstConnectionUseCase(currentEmail)) {
                     is FirstConnectionResult.NeedsPassword ->
                         _uiState.value = FindAttendeeUiState.NeedsPassword(result.attendee)
@@ -61,8 +65,9 @@ class HomeViewModel @Inject constructor(
                     is FirstConnectionResult.AlreadyActivated ->
                         _uiState.value = FindAttendeeUiState.Success(result.attendee)
 
-                    // "Not found" is feedback about the email field itself, so it's shown as a field
-                    // error (cleared as soon as the user edits the email) rather than a screen error.
+                    // "Not found" is feedback about the email field itself, so it's shown as a
+                    // field error (cleared as soon as the user edits the email) rather than a
+                    // screen error.
                     is FirstConnectionResult.AttendeeNotFound -> {
                         _emailError.value = "We couldn't find an attendee with this email."
                         _uiState.value = FindAttendeeUiState.Idle
@@ -80,8 +85,9 @@ class HomeViewModel @Inject constructor(
     }
 
     /*
-    NeedsPassword/NeedsSignIn/Success are navigation triggers held in state. The screen calls this right after
-    navigating; without it, coming Back to Home would re-collect the same state and navigate forward again.
+    NeedsPassword/NeedsSignIn/Success are navigation triggers held in state. The screen calls this
+    right after navigating; without it, coming Back to Home would re-collect the same state and
+    navigate forward again.
      */
     fun onNavigationHandled() {
         logger.i("onNavigationHandled ${FindAttendeeUiState.Idle}")

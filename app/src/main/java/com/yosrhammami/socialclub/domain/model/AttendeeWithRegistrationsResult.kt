@@ -10,5 +10,6 @@ sealed interface AttendeeWithRegistrationsResult {
 
 data class RegistrationWithEvent(
     val registration: Registration,
-    val event: Event?     // nullable in case the linked event was somehow deleted
+    // nullable in case the linked event was somehow deleted
+    val event: Event?
 )

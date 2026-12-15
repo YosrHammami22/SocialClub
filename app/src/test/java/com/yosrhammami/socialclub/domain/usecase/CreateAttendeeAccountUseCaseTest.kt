@@ -52,7 +52,8 @@ class CreateAttendeeAccountUseCaseTest {
     }
 
     @Test
-    fun `when attendee already has an authUid, it fails without creating a second account`() = runTest {
+    fun `when attendee already has an authUid, it fails without creating a second account`() =
+        runTest {
         coEvery { attendeeRepository.getAttendee("a1") } returns jane.copy(authUid = "uid-existing")
 
         val result = useCase(attendeeId = "a1", password = "sunny-Harbor42")
@@ -86,7 +87,8 @@ class CreateAttendeeAccountUseCaseTest {
     }
 
     @Test
-    fun `when writing the uid fails, the new account is deleted and the write error is returned`() = runTest {
+    fun `when writing the uid fails, the new account is deleted and the write error is returned`() =
+        runTest {
         coEvery { attendeeRepository.getAttendee("a1") } returns jane
         coEvery { authRepository.createAccount(any(), any()) } returns Result.success("uid-123")
         coEvery { attendeeRepository.linkAuthUid("a1", "uid-123") } returns Result.failure(Exception("Permission denied"))
@@ -99,7 +101,8 @@ class CreateAttendeeAccountUseCaseTest {
     }
 
     @Test
-    fun `when the rollback itself fails, the original write error is still the one returned`() = runTest {
+    fun `when the rollback itself fails, the original write error is still the one returned`() =
+        runTest {
         coEvery { attendeeRepository.getAttendee("a1") } returns jane
         coEvery { authRepository.createAccount(any(), any()) } returns Result.success("uid-123")
         coEvery { attendeeRepository.linkAuthUid("a1", "uid-123") } returns Result.failure(Exception("Permission denied"))

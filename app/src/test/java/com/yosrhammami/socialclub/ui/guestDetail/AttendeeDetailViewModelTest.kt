@@ -23,7 +23,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -53,7 +54,8 @@ class AttendeeDetailViewModelTest {
     // ---------- loadAttendeeDetail ----------
 
     @Test
-    fun `when attendee is found, uiState becomes Success with correct contact state`(): Unit = runTest {
+    fun `when attendee is found, uiState becomes Success with correct contact state`(): Unit =
+        runTest {
         coEvery { getAttendeeUseCase.invoke("guest1") } returns guest
         every { sessionManager.currentAttendee } returns MutableStateFlow(me)
         every { getContactRequestStateUseCase(currentAuthUid = "uidMe", otherAuthUid = "uidGuest") } returns flowOf(ContactRequestButtonState.NoRequest)
@@ -78,7 +80,8 @@ class AttendeeDetailViewModelTest {
     }
 
     @Test
-    fun `when getAttendeeUseCase throws, uiState becomes Error with exception message`(): Unit = runTest {
+    fun `when getAttendeeUseCase throws, uiState becomes Error with exception message`(): Unit =
+        runTest {
         coEvery { getAttendeeUseCase.invoke("guest1") } throws RuntimeException("Network down")
 
         val viewModel = createViewModel()
@@ -115,7 +118,8 @@ class AttendeeDetailViewModelTest {
     // The upstream fails only once released inside test {}: errorEvent has no replay, so an
     // error emitted during init (before Turbine subscribes) would be dropped and never seen.
     @Test
-    fun `when observing contact request fails, error event is emitted and Success is kept`(): Unit = runTest {
+    fun `when observing contact request fails, error event is emitted and Success is kept`(): Unit =
+        runTest {
         val failure = CompletableDeferred<ContactRequestButtonState>()
         coEvery { getAttendeeUseCase.invoke("guest1") } returns guest
         every { sessionManager.currentAttendee } returns MutableStateFlow(me)
@@ -180,7 +184,8 @@ class AttendeeDetailViewModelTest {
     // ---------- updateContactRequest ----------
 
     @Test
-    fun `updateContactRequest ACCEPTED success calls use case with correct params`(): Unit = runTest {
+    fun `updateContactRequest ACCEPTED success calls use case with correct params`(): Unit =
+        runTest {
         coEvery { getAttendeeUseCase.invoke("guest1") } returns guest
         every { sessionManager.currentAttendee } returns MutableStateFlow(me)
         every { getContactRequestStateUseCase(currentAuthUid = "uidMe", otherAuthUid = "uidGuest") } returns flowOf(ContactRequestButtonState.PendingReceiver)

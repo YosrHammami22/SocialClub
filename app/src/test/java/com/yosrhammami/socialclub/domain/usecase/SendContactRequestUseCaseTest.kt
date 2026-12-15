@@ -5,7 +5,8 @@ import com.yosrhammami.socialclub.domain.model.ContactRequest
 import com.yosrhammami.socialclub.domain.model.pairIdOf
 import com.yosrhammami.socialclub.domain.model.ContactRequestStatus
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SendContactRequestUseCaseTest {
@@ -43,7 +44,8 @@ class SendContactRequestUseCaseTest {
 
     // Used to be a silent overwrite: the other person's pending request was replaced by ours.
     @Test
-    fun `when the other person already sent a request, it is refused and theirs is kept`() = runTest {
+    fun `when the other person already sent a request, it is refused and theirs is kept`() =
+        runTest {
         val theirs = ContactRequest(pairId, "B2", "A1", ContactRequestStatus.PENDING, createdAt = 1_000L)
         repository.requests[pairId] = theirs
 

@@ -26,7 +26,8 @@ class CheckFirstConnectionUseCaseTest {
     }
 
     @Test
-    fun `when attendee has an empty authUid, result is NeedsPassword with that attendee`() = runTest {
+    fun `when attendee has an empty authUid, result is NeedsPassword with that attendee`() =
+        runTest {
         coEvery { repository.findAttendeeByEmail("jane@test.com") } returns jane
 
         assertEquals(FirstConnectionResult.NeedsPassword(jane), useCase("jane@test.com"))
@@ -41,7 +42,8 @@ class CheckFirstConnectionUseCaseTest {
     }
 
     @Test
-    fun `when the session uid matches the attendee authUid, result is AlreadyActivated`() = runTest {
+    fun `when the session uid matches the attendee authUid, result is AlreadyActivated`() =
+        runTest {
         val activated = jane.copy(authUid = "uid-123")
         coEvery { repository.findAttendeeByEmail("jane@test.com") } returns activated
         every { authRepository.currentUserUid() } returns "uid-123"
@@ -50,7 +52,8 @@ class CheckFirstConnectionUseCaseTest {
     }
 
     @Test
-    fun `when attendee has an account but the device has no session, result is NeedsSignIn`() = runTest {
+    fun `when attendee has an account but the device has no session, result is NeedsSignIn`() =
+        runTest {
         val activated = jane.copy(authUid = "uid-123")
         coEvery { repository.findAttendeeByEmail("jane@test.com") } returns activated
         every { authRepository.currentUserUid() } returns null

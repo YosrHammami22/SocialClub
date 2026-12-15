@@ -15,7 +15,8 @@ import com.yosrhammami.socialclub.domain.usecase.GetAttendeeWithRegistrationsUse
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -53,7 +54,8 @@ class AttendeeViewModelTest{
     private val registrationWithEvent= RegistrationWithEvent(registration=registration,event= event)
     private val registrations = listOf(registrationWithEvent)
     @Test
-    fun `when attendee is found, uiState becomes Success with attendee and registrations`() = runTest {
+    fun `when attendee is found, uiState becomes Success with attendee and registrations`() =
+        runTest {
 
         coEvery { fakeUseCase("jane@test.com") } returns
                 AttendeeWithRegistrationsResult.Found(jane, registrations)

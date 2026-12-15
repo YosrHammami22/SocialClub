@@ -52,7 +52,8 @@ class AuthRepositoryImplTest {
     )
 
     @Test
-    fun `when signOut is called, session is already cleared and logout is marked deliberate`() = runTest {
+    fun `when signOut is called, session is already cleared and logout is marked deliberate`() =
+        runTest {
         // Adapted: real setter name is setCurrentAttendee.
         sessionManager.setCurrentAttendee(mockk<Attendee>())
 
@@ -94,7 +95,8 @@ class AuthRepositoryImplTest {
     }
 
     @Test
-    fun `when sign-in fails unexpectedly, the error is reported and SignInFailed is returned`() = runTest {
+    fun `when sign-in fails unexpectedly, the error is reported and SignInFailed is returned`() =
+        runTest {
         val cause = IllegalStateException("boom")
         coEvery { remoteDataSource.signIn(any(), any()) } throws cause
 
@@ -105,7 +107,8 @@ class AuthRepositoryImplTest {
     }
 
     @Test
-    fun `when sign-in fails on the network, nothing is reported and Network is returned`() = runTest {
+    fun `when sign-in fails on the network, nothing is reported and Network is returned`() =
+        runTest {
         coEvery { remoteDataSource.signIn(any(), any()) } throws firebaseNetworkException()
 
         val result = repository.signIn("alice@example.com", "Secret123!")
@@ -136,7 +139,8 @@ class AuthRepositoryImplTest {
     }
 
     @Test
-    fun `when account creation succeeds, the Auth UID is set as the user ID, not the email`() = runTest {
+    fun `when account creation succeeds, the Auth UID is set as the user ID, not the email`() =
+        runTest {
         coEvery { remoteDataSource.createAccount(any(), any()) } returns "uid-alice"
 
         repository.createAccount("alice@example.com", "Secret123!")

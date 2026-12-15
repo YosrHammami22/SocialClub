@@ -50,7 +50,8 @@ class AttendeeDetailViewModel @Inject constructor(
                 val attendee = getAttendeeUseCase.invoke(guestAttendeeId)
                 if (attendee != null) {
                     // Known up front from the attendee itself, no Firestore round trip needed —
-                    // and observing would be impossible anyway (no uid to build the request ID from).
+                    // and observing would be impossible anyway (no uid to build the request ID
+                    // from).
                     val initialButtonState =
                         if (attendee.authUid.isBlank()) ContactRequestButtonState.GuestHasNoAccount
                         else ContactRequestButtonState.Unknown
@@ -65,7 +66,9 @@ class AttendeeDetailViewModel @Inject constructor(
                 }
             }
             catch (e: CancellationException) {
-                throw e // leaving the screen cancels the scope: not an error, and must not become Error state
+                // leaving the screen cancels the scope: not an error, and must not become Error
+                // state
+                throw e
             }
             catch (e: Exception) {
                 logger.e(
@@ -85,7 +88,8 @@ class AttendeeDetailViewModel @Inject constructor(
      */
     private fun authUidPairOrNull(): Pair<String, String>? {
         val currentAuthUid = sessionManager.currentAttendee.value?.authUid
-        val otherAuthUid = (_uiState.value as? AttendeeDetailUiState.Success)?.guestAttendee?.authUid
+        val otherAuthUid =
+            (_uiState.value as? AttendeeDetailUiState.Success)?.guestAttendee?.authUid
         if (currentAuthUid.isNullOrBlank() || otherAuthUid.isNullOrBlank()) return null
         return currentAuthUid to otherAuthUid
     }
@@ -128,7 +132,10 @@ class AttendeeDetailViewModel @Inject constructor(
             }
             result.onFailure {
                 logger.e("Error sending contact request", it)
-                _errorEvent.tryEmit("Error sending contact request ${it.message}") /* tryEmit() is the non-suspend version of emit(). It tries to send the value immediately and returns true/false whether it worked — it doesn't pause the coroutine.*/
+                /* tryEmit() is the non-suspend version of emit(). It tries to send the value
+                immediately and returns true/false whether it worked — it doesn't pause the
+                coroutine.*/
+                _errorEvent.tryEmit("Error sending contact request ${it.message}")
                 }
 
         }
@@ -144,7 +151,10 @@ class AttendeeDetailViewModel @Inject constructor(
                 status=status
             ).onFailure {
                 logger.e("Error update contact request", it)
-                _errorEvent.tryEmit("Error update contact request ${it.message}") /* tryEmit() is the non-suspend version of emit(). It tries to send the value immediately and returns true/false whether it worked — it doesn't pause the coroutine.*/
+                /* tryEmit() is the non-suspend version of emit(). It tries to send the value
+                immediately and returns true/false whether it worked — it doesn't pause the
+                coroutine.*/
+                _errorEvent.tryEmit("Error update contact request ${it.message}")
             }
 
         }

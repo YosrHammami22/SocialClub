@@ -24,7 +24,8 @@ class SignInUseCaseTest {
     private val jane = Attendee(id = "a1", fullName = "Jane Doe", email = "jane@test.com", age = 33, authUid = "uid-123")
 
     @Test
-    fun `when the password is correct and the uid matches authUid, the result is a success`() = runTest {
+    fun `when the password is correct and the uid matches authUid, the result is a success`() =
+        runTest {
         coEvery { attendeeRepository.findAttendeeByEmail("jane@test.com") } returns jane
         coEvery { authRepository.signIn("jane@test.com", "sunny-Harbor42") } returns Result.success("uid-123")
 

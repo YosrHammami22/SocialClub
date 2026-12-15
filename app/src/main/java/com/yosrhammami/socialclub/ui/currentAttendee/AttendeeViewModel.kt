@@ -37,8 +37,12 @@ class AttendeeViewModel @Inject constructor(
             try {
                 when (val result = getAttendeeWithRegistrationsUseCase(email)) {
                     is AttendeeWithRegistrationsResult.Found ->{
-                        sessionManager.setCurrentAttendee(result.attendee)/* sets the session once loaded successfully
-                        App-flow/UI-context-dependent side effects belongs in the ViewModel (e.g., "loading the attendee on THIS screen means logging them in" — that's true only in this specific screen's context, not an inherent property of "fetching an attendee")*/
+                        /* sets the session once loaded successfully
+                        App-flow/UI-context-dependent side effects belongs in the ViewModel
+                        (e.g., "loading the attendee on THIS screen means logging them in" —
+                        that's true only in this specific screen's context, not an inherent
+                        property of "fetching an attendee")*/
+                        sessionManager.setCurrentAttendee(result.attendee)
                         _uiState.value =
                             AttendeeUiState.Success(
                                 attendee = result.attendee,

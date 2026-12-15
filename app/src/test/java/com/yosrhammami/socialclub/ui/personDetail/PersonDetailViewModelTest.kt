@@ -9,7 +9,8 @@ import com.yosrhammami.socialclub.domain.usecase.GetPersonDetailUseCase
 import com.yosrhammami.socialclub.ui.FakeGenerateIcebreaker
 import com.yosrhammami.socialclub.ui.personDetail.uiState.PersonDetailUiState
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 

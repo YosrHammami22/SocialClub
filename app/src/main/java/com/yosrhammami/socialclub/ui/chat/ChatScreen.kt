@@ -75,9 +75,10 @@ fun ChatScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    // AC6: a failed send is a one-off event, not a state, so it's collected here and shown once as a
-    // toast (same pattern as AttendeeDetailScreen). Keyed on Unit: one collector for the screen's
-    // lifetime; a rotation recomposes the screen but the ViewModel (and its SharedFlow) survives.
+    // AC6: a failed send is a one-off event, not a state, so it's collected here and shown once
+    // as a toast (same pattern as AttendeeDetailScreen). Keyed on Unit: one collector for the
+    // screen's lifetime; a rotation recomposes the screen but the ViewModel (and its SharedFlow)
+    // survives.
     LaunchedEffect(Unit) {
         viewModel.errorEvent.collect { message ->
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
@@ -298,21 +299,37 @@ private fun MessageBubble(
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer
         // Small corner on the sender's side = the bubble's "tail". start/end (not left/right),
         // so it mirrors correctly in RTL.
-        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 16.dp, bottomEnd = 4.dp)
+        shape = RoundedCornerShape(
+            topStart = 16.dp,
+            topEnd = 16.dp,
+            bottomStart = 16.dp,
+            bottomEnd = 4.dp
+        )
     } else {
         containerColor = MaterialTheme.colorScheme.surfaceVariant
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 4.dp, bottomEnd = 16.dp)
+        shape = RoundedCornerShape(
+            topStart = 16.dp,
+            topEnd = 16.dp,
+            bottomStart = 4.dp,
+            bottomEnd = 16.dp
+        )
     }
 
     // One announcement per bubble ("You, 14:32: See you there, sending") instead of TalkBack
     // stopping on the text, the time and the spinner separately — and without the sender, a
-    // screen reader user couldn't tell the two sides apart, since alignment and color are visual only.
+    // screen reader user couldn't tell the two sides apart, since alignment and color are visual
+    // only.
     val sending = stringResource(R.string.chat_sending)
     val baseDescription = if (message.isMine) {
         stringResource(R.string.chat_bubble_mine_description, message.time, message.text)
     } else {
-        stringResource(R.string.chat_bubble_theirs_description, receiverName, message.time, message.text)
+        stringResource(
+            R.string.chat_bubble_theirs_description,
+            receiverName,
+            message.time,
+            message.text
+        )
     }
     val description = if (message.isPending) "$baseDescription, $sending" else baseDescription
 
@@ -338,7 +355,10 @@ private fun MessageBubble(
                 .clearAndSetSemantics { contentDescription = description }
         ) {
             Column(
-                modifier = Modifier.padding(horizontal = Spacing.md - Spacing.xs, vertical = Spacing.sm),
+                modifier = Modifier.padding(
+                    horizontal = Spacing.md - Spacing.xs,
+                    vertical = Spacing.sm
+                ),
                 horizontalAlignment = Alignment.End
             ) {
                 BodyText(text = message.text, color = contentColor)
@@ -424,12 +444,28 @@ private fun ChatInputBar(
 // ---------- Previews ----------
 
 private val previewMessages = listOf(
-    MessageUi("1", "Hey Lucas! Great meeting you at the rooftop mixer yesterday.", "18:42", isMine = true),
-    MessageUi("2", "Likewise! Still thinking about that sourdough debate 😄", "18:45", isMine = false),
-    MessageUi("3", "Ha, I stand by it. Are you going to the Kotlin meetup on Thursday?", "18:46", isMine = true),
+    MessageUi(
+        "1",
+        "Hey Lucas! Great meeting you at the rooftop mixer yesterday.",
+        "18:42",
+        isMine = true
+    ),
+    MessageUi(
+        "2",
+        "Likewise! Still thinking about that sourdough debate 😄",
+        "18:45",
+        isMine = false
+    ),
+    MessageUi(
+        "3",
+        "Ha, I stand by it. Are you going to the Kotlin meetup on Thursday?",
+        "18:46",
+        isMine = true
+    ),
     MessageUi(
         "4",
-        "Yes, I'll be there around 7. They're doing a talk on Compose performance, then drinks at the bar across the street.",
+        "Yes, I'll be there around 7. They're doing a talk on Compose performance, " +
+            "then drinks at the bar across the street.",
         "18:51",
         isMine = false
     ),
@@ -464,7 +500,8 @@ fun ChatContentLongDraftPreview() {
                 receiverName = "Camille Martin",
                 receiverPhotoUrl = null,
                 uiState = ChatUiState.Content(previewMessages.take(2)),
-                draft = "Sounds great! Quick question though: do you know if they're recording the talk? " +
+                draft = "Sounds great! Quick question though: " +
+                    "do you know if they're recording the talk? " +
                     "I might be a bit late because of work, and I'd hate to miss the part about " +
                     "recomposition. Also, should I bring my laptop for the workshop afterwards, " +
                     "or is it just a discussion?",
@@ -558,7 +595,9 @@ fun ChatContentErrorPreview() {
             ChatContent(
                 receiverName = "Lucas Bernard",
                 receiverPhotoUrl = "https://randomuser.me/api/portraits/men/32.jpg",
-                uiState = ChatUiState.Error("Couldn't load this conversation. Check your connection and try again."),
+                uiState = ChatUiState.Error(
+                    "Couldn't load this conversation. Check your connection and try again."
+                ),
                 draft = "",
                 onTextChange = {},
                 onSend = {},

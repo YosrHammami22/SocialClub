@@ -5,7 +5,8 @@ import com.yosrhammami.socialclub.domain.model.ContactRequest
 import com.yosrhammami.socialclub.domain.model.pairIdOf
 import com.yosrhammami.socialclub.domain.model.ContactRequestStatus
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UpdateContactRequestStatusUseCaseTest {
@@ -69,7 +70,8 @@ class UpdateContactRequestStatusUseCaseTest {
 
     // H2: the sender used to be able to accept their own request.
     @Test
-    fun `when the sender tries to accept their own request, it is refused and unchanged`() = runTest {
+    fun `when the sender tries to accept their own request, it is refused and unchanged`() =
+        runTest {
         repository.requests[pairId] = pendingFromB2
 
         val result = useCase(currentAuthUid = "B2", otherAuthUid = "A1", status = ContactRequestStatus.ACCEPTED)

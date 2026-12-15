@@ -76,7 +76,8 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `when attendee is not found, emailError explains it and uiState returns to Idle`() = runTest {
+    fun `when attendee is not found, emailError explains it and uiState returns to Idle`() =
+        runTest {
         coEvery { fakeUseCase("unknown@test.com") } returns FirstConnectionResult.AttendeeNotFound
         viewModel.onEmailChanged("unknown@test.com")
 

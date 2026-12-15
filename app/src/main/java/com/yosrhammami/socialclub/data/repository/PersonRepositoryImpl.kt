@@ -8,7 +8,8 @@ import javax.inject.Inject
 
 class PersonRepositoryImpl @Inject constructor(
     private val apiService: RandomUserApiService,
-    private val logger: Logger          // <- injected, swappable
+    // <- injected, swappable
+    private val logger: Logger
 ): PersonRepository {
     // Simple in-memory cache of the last fetched list
     private var cachedPeople: List<Person> = emptyList()

@@ -12,11 +12,15 @@ import retrofit2.converter.gson.GsonConverterFactory
 import javax.inject.Singleton
 
 /*
-Use @Provides because Hilt doesn't know how to build external objects (like Retrofit) or Interfaces automatically.
-Use @Singleton to save memory and ensure that different parts of your app are sharing the exact same data/connection.
+Use @Provides because Hilt doesn't know how to build external objects (like Retrofit) or
+Interfaces automatically.
+Use @Singleton to save memory and ensure that different parts of your app are sharing the exact
+same data/connection.
  */
 
-@Module //Modules (classes marked with @Module) to tell Hilt how to create and manage the objects you want to inject.
+// Modules (classes marked with @Module) to tell Hilt how to create and manage the objects you
+// want to inject.
+@Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 

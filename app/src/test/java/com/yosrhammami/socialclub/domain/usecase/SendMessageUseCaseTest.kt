@@ -87,7 +87,8 @@ class SendMessageUseCaseTest {
     }
 
     @Test
-    fun `given valid input when sending then the raw text is sent once to the pair conversation`() = runTest {
+    fun `given valid input when sending then the raw text is sent once to the pair conversation`() =
+        runTest {
         // Leading/trailing spaces on purpose: the use case must send the text untrimmed.
         val result = useCase(receiverUid = "uidB", text = "  Hello  ")
 
