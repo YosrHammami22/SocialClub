@@ -86,7 +86,8 @@ dependencies {
     // handle image
     implementation(libs.coil.compose)
     // Import the BoM using the catalog reference
-    implementation(platform(libs.firebase.bom)) // 1. Add the BOM dependency works perfectly with every version of compose.material3.
+    // 1. Add the BOM dependency works perfectly with every version of compose.material3.
+    implementation(platform(libs.firebase.bom))
     // Import Kotlin  coroutines-Play-Services bridge
     implementation(libs.kotlinx.coroutines.play.services)
     // Add Firestore and Auth (versions are managed by the BoM)
