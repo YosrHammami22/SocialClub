@@ -1,3 +1,4 @@
+[![CI](https://github.com/YosrHammami22/SocialClub/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/YosrHammami22/SocialClub/actions/workflows/ci.yml)
 
 ## Architecture
 - Clean Architecture (data / domain / presentation layers)
