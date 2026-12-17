@@ -35,7 +35,9 @@ account due to an unresolved account-access issue on the original one).
    tested (follow-up, `specs/chat/tasks.md`).
 
 Naming convention, used consistently: **`currentAttendee`** = the logged-in
-user (whoever submitted their email on Home); **`guestAttendee`** = any other
+user (enters their email on Home, then creates a password or signs in with
+Firebase Auth; the profile is put into `SessionManager` once the attendee
+screen has loaded it); **`guestAttendee`** = any other
 attendee being viewed (event's guest list, or their detail screen).
 
 ## Architecture
@@ -43,10 +45,15 @@ attendee being viewed (event's guest list, or their detail screen).
   phase — flag this if it comes up naturally, don't do it preemptively).
 - Clean Architecture: `data` / `domain` / `presentation` (package name is
   `ui`, historically, not `presentation` — don't rename without a reason).
+  Shared utilities (`Logger`, `runSuspendCatching`) live in `core/util`;
+  error reporting is split into `domain/monitoring` (the `ErrorMonitor`
+  interface) and `data/monitoring` (the Firebase implementation).
 - MVVM, unidirectional data flow: ViewModel exposes `StateFlow`, Compose
   collects with `collectAsStateWithLifecycle`.
 - DI: Hilt, constructor injection everywhere (never field injection, except
-  `MainActivity`, which Android itself constructs). Repositories are built
+  `MainActivity` and `SocialClubApp`, which Android itself constructs).
+  `hiltViewModel()` comes from `hilt-lifecycle-viewmodel-compose`, not
+  `hilt-navigation-compose`. Repositories are built
   around interfaces (e.g. `AttendeeRepository` + `AttendeeRepositoryImpl`,
   `EventRepository`, `RegistrationRepository`) specifically so they can be
   swapped for mocks in tests. `@Singleton` scope matters wherever state must
@@ -56,9 +63,10 @@ attendee being viewed (event's guest list, or their detail screen).
 - Most ViewModels read their route argument via `SavedStateHandle` +
   trigger loading in `init{}` (not `LaunchedEffect` in the Composable) —
   this is deliberate: `init{}` runs exactly once per ViewModel instance, so
-  it's inherently rotation-safe with no extra guard needed. A couple of
-  ViewModels still use the more "explicit/traceable" pattern (parameter +
-  `LaunchedEffect` + a manual `if (alreadyLoaded) return` guard) where that
+  it's inherently rotation-safe with no extra guard needed. One
+  ViewModel, `PersonDetailViewModel`, still uses the more
+  "explicit/traceable" pattern (a parameter + `LaunchedEffect(personId)` in
+  the Screen; there's no manual already-loaded guard) where that
   was chosen deliberately for traceability — both patterns are intentional,
   not inconsistency.
 - **One-shot loads vs real-time listeners.** A one-shot load (fetch once,
@@ -92,24 +100,28 @@ attendee being viewed (event's guest list, or their detail screen).
   **Exception: logout.** Clearing the session happens inside
   `AuthRepositoryImpl.logout()`, not in a ViewModel. Reason: logout is several
   steps in a strict order (mark deliberate → clear session → `signOut()` last),
-  the ViewModel must not touch Firebase, and the session-expired flow must
-  reuse the exact same steps. See `specs/logout/plan.md`.
+  the ViewModel must not touch Firebase, and the session-expired flow
+  (`AuthObserverViewModel` + `AuthNavigationDecider`, with
+  `DeliberateLogoutFlag` telling a deliberate logout apart from an expired
+  session) must reuse the exact same steps. See `specs/logout/plan.md`.
 - Navigation: **Jetpack Navigation Compose (Nav2)**, not Nav3 — type-safe
   routes via `@Serializable` objects/data classes (Nav2 2.8+), not string
   routes. Deliberate choice given Nav3's bigger conceptual shift and this
   project's timeline; awareness of Nav3 exists but no migration planned.
-- Networking: Retrofit + GSON for RandomUser; a **separate** Retrofit
-  instance + custom `@Qualifier` (`@AnthropicRetrofit`) for the Anthropic
-  API (the Icebreaker AI feature), since the two need different base URLs.
+- Networking: Retrofit + GSON for RandomUser. The Icebreaker AI feature is
+  currently a mock: `AiModule` binds `GenerateIcebreakerUseCase` to
+  `MockGenerateIcebreakerUseCase` (fixed text after a 1 s delay). No
+  Anthropic API call, and no second Retrofit instance exists yet.
 - Backend: Firebase — Firestore for data, Firebase Auth for sign-in with
   email/password.
-- Local storage: Room was scaffolded for a "favorites" feature, then that
-  feature was cut for scope reasons — don't assume Room is in active use
-  unless a specific screen calls for it again.
+- Local storage: none. Room was planned for a "favorites" feature that was
+  cut for scope, and it has been removed completely (no dependency, no
+  entities or DAOs). Adding it back means adding a new dependency.
 - Images: Coil (`AsyncImage`), with `AppAvatar` as the standard wrapper
-  (photo if present, else a colored initial-letter fallback — no gendered
-  placeholder illustrations currently, that was intentionally dropped when
-  `AppAvatar` was introduced).
+  (photo if present, else a colored initial-letter fallback). While a photo
+  is loading, a gendered illustration is still shown:
+  `Gender.toPlaceholderDrawable()` in `ui/util/GenderPlaceholder.kt`, used by
+  `AttendeeScreen`, `PersonListItem` and `PersonDetailScreen`.
 - Serialization: kotlinx.serialization for Nav routes; GSON for
   Retrofit/RandomUser DTOs; Firestore's own `toObject()`/`toObjects()` for
   Firestore DTOs (which require a no-arg constructor, hence default values
@@ -121,10 +133,13 @@ attendee being viewed (event's guest list, or their detail screen).
   **Timber sits behind the interface**, used only inside `TimberLogger`
   (fixed tag `So_Social`, else every log would be tagged `TimberLogger`).
   The debug/release switch is **which Trees are planted** in
-  `SocialClubApp.onCreate()` (`DebugTree` in debug, none in release, so
-  release logs are dropped) — not `BuildConfig.DEBUG` checks in the logger.
-  A crash-reporting Tree for release is the planned follow-up.
-- min SDK 26, target SDK 34, compile SDK 37.
+  `SocialClubApp.onCreate()` (`DebugTree` in debug; `CrashlyticsTree` in
+  release, which forwards only warnings and errors to Crashlytics through
+  `ErrorMonitor` as breadcrumbs) — not `BuildConfig.DEBUG` checks in the
+  logger. See `specs/monitoring/`.
+- min SDK 26, target SDK 34, compile SDK 37. Toolchain (AGP, Kotlin, which
+  is built into AGP, KAPT through `com.android.legacy-kapt`): see
+  `gradle/libs.versions.toml`.
 
 ## Design system (`ui/theme/`, `ui/components/`)
 - Color: Material 3 tonal palette generated via the Material Theme Builder
