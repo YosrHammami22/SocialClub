@@ -9,7 +9,7 @@ import javax.inject.Inject
 import timber.log.Timber
 
 @HiltAndroidApp
-class SocialClubApp : Application() {
+class SocialClubApp:Application() {
 
     // Field injection: Android constructs the Application itself, so (like
     // MainActivity) constructor injection isn't possible here. Hilt fills
