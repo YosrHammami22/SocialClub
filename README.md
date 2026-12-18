@@ -1,3 +1,4 @@
+[![CI](https://github.com/YosrHammami22/SocialClub/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/YosrHammami22/SocialClub/actions/workflows/ci.yml)
 
 ## Architecture
 - Clean Architecture (data / domain / presentation layers)
@@ -7,10 +8,14 @@
 
 ## Tech
 - Kotlin, Coroutines, Flow
-- Retrofit (RandomUser.me API)
-- Room (local persistence)
-- Anthropic API — AI-generated icebreaker suggestions based on profile data
-- JUnit + kotlinx-coroutines-test for unit testing
+- Jetpack Compose (Material 3), type-safe Navigation Compose
+- Hilt for dependency injection
+- Firebase: Firestore, Authentication (email/password), Crashlytics
+- Retrofit (RandomUser.me API, demo screens)
+- AI icebreaker: use case behind an interface, currently bound to a mock implementation
+  (no LLM call yet; the real call will go through a backend to keep the API key out of the app)
+- Tests: JUnit4, MockK, Turbine, kotlinx-coroutines-test, hand-written fakes
+- Quality: Spotless + ktlint, GitHub Actions CI
 
 ## What I focused on
 - Testable architecture — every ViewModel and repository depends on interfaces,
