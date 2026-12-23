@@ -1,192 +1,100 @@
-# SocialClub — Project Memory for Claude
+# SocialClub — guide for Claude Code
 
-## What this project is
-A personal Android portfolio app (event/people-matching: attendees register for
-events via a Firestore-backed system, look up their registrations by email, and
-browse/view other attendees at the same event). The goal is deliberate,
-well-reasoned engineering: decisions should be documented and defensible, not
-just functional.
+## Project
+Android portfolio app: attendees register for events (Firestore), look up their registrations by email,
+and browse other attendees at the same event. Decisions should be documented and defensible.
+- Background: `docs/architecture.md`, `docs/data-model.md`, `docs/decisions.md`, `docs/design-system.md`, `docs/testing.md`.
+- Features: `specs/<feature>/`. Branches: `main` / `develop` (active work) / `feature/*`.
 
-GitHub: https://github.com/YosrHammami22/SocialClub (`develop` branch is active
-work; `main`/`develop`/`feature/*` branching).
+## Commands
+```
+./gradlew assembleDebug
+./gradlew testDebugUnitTest            # JVM unit tests
+./gradlew connectedDebugAndroidTest    # instrumented tests (emulator or device)
+./gradlew spotlessApply                # format
+./gradlew spotlessCheck
+```
+- Run `./gradlew --stop` after any `.editorconfig` change (the Gradle daemon keeps the old ktlint settings).
 
-## Two coexisting data sources — don't conflate them
-1. **RandomUser.me REST API** (`PeopleListScreen`/`PersonDetailScreen`) — a
-   separate demo feature (list/detail of random fake people), unrelated to the
-   event/attendee system. Retrofit + GSON, its own DTOs/mapper (`PersonDto` →
-   `Person`).
-2. **Firestore** (`Attendee`, `Event`, `Registration`, `ContactRequest`,
-   `Message`) — the real app logic.
-   **Security rules live in the Firebase console only** — there is no
-   `firestore.rules` in the repo yet, so they aren't versioned, reviewed or
-   tested (follow-up, `specs/chat/tasks.md`).
-
-Naming convention, used consistently: **`currentAttendee`** = the logged-in
-user (enters their email on Home, then creates a password or signs in with
-Firebase Auth; the profile is put into `SessionManager` once the attendee
-screen has loaded it); **`guestAttendee`** = any other
-attendee being viewed (event's guest list, or their detail screen).
+## Toolchain
+min SDK 26, target SDK 34, compile SDK 37. AGP, Kotlin and KAPT versions: see `gradle/libs.versions.toml`.
 
 ## Architecture
-- Single Gradle module: `:app` (will likely need modularization before a KMP
-  phase — flag this if it comes up naturally, don't do it preemptively).
-- Clean Architecture: `data` / `domain` / `presentation` (package name is
-  `ui`, historically, not `presentation` — don't rename without a reason).
-  Shared utilities (`Logger`, `runSuspendCatching`) live in `core/util`;
-  error reporting is split into `domain/monitoring` (the `ErrorMonitor`
-  interface) and `data/monitoring` (the Firebase implementation).
-- MVVM, unidirectional data flow: ViewModel exposes `StateFlow`, Compose
-  collects with `collectAsStateWithLifecycle`.
-- DI: Hilt, constructor injection everywhere (never field injection, except
-  `MainActivity` and `SocialClubApp`, which Android itself constructs).
-  `hiltViewModel()` comes from `hilt-lifecycle-viewmodel-compose`, not
-  `hilt-navigation-compose`. Repositories are built
-  around interfaces (e.g. `AttendeeRepository` + `AttendeeRepositoryImpl`,
-  `EventRepository`, `RegistrationRepository`) specifically so they can be
-  swapped for mocks in tests. `@Singleton` scope matters wherever state must
-  be shared across ViewModels.
-- **`SessionManager`** (`@Singleton`, no interface needed) holds
-  `currentAttendee: StateFlow<Attendee?>` — the one piece of genuinely
-  app-wide state the app manages itself (the signed-in identity is owned by
-  Firebase Auth, see below). Any ViewModel injects it directly rather than threading
-  the current user's ID through navigation route arguments.
-- **Current user identity: two sources, two jobs.** Anything checked by
-  Firestore security rules (contact requests, messages, `pairIdOf`) uses the
-  **Firebase Auth UID**, read through `AuthRepository.currentUserUid()` —
-  rules only know `request.auth.uid`, never an attendee document ID.
-  `SessionManager` stays the source of the current **`Attendee` profile**
-  (name, photo, email, attendee ID) for display and attendee/event queries.
-- Setting session state is a ViewModel responsibility, not a use case's —
-  use cases stay narrowly about fetching/combining data; "this fetch means
-  the user is now logged in" is a presentation-layer interpretation of that
-  data, not an inherent property of fetching it.
-  **Exception: logout.** Clearing the session happens inside
-  `AuthRepositoryImpl.logout()`, not in a ViewModel. Reason: logout is several
-  steps in a strict order (mark deliberate → clear session → `signOut()` last),
-  the ViewModel must not touch Firebase, and the session-expired flow
-  (`AuthObserverViewModel` + `AuthNavigationDecider`, with
-  `DeliberateLogoutFlag` telling a deliberate logout apart from an expired
-  session) must reuse the exact same steps. See `specs/logout/plan.md`.
-- Navigation: **Jetpack Navigation Compose (Nav2)**, not Nav3 — type-safe
-  routes via `@Serializable` objects/data classes (Nav2 2.8+), not string
-  routes.
-- Networking: Retrofit + GSON for RandomUser. The Icebreaker AI feature is
-  currently a mock: `AiModule` binds `GenerateIcebreakerUseCase` to
-  `MockGenerateIcebreakerUseCase` (fixed text after a 1 s delay). No
-  Anthropic API call, and no second Retrofit instance exists yet.
-- Backend: Firebase — Firestore for data, Firebase Auth for sign-in with
-  email/password.
-- Local storage: none. Room was planned for a "favorites" feature that was
-  cut for scope, and it has been removed completely (no dependency, no
-  entities or DAOs). Adding it back means adding a new dependency.
-- Images: Coil (`AsyncImage`), with `AppAvatar` as the standard wrapper
-  (photo if present, else a colored initial-letter fallback). While a photo
-  is loading, a gendered illustration is still shown:
-  `Gender.toPlaceholderDrawable()` in `ui/util/GenderPlaceholder.kt`, used by
-  `AttendeeScreen`, `PersonListItem` and `PersonDetailScreen`.
-- Serialization: kotlinx.serialization for Nav routes; GSON for
-  Retrofit/RandomUser DTOs; Firestore's own `toObject()`/`toObjects()` for
-  Firestore DTOs (which require a no-arg constructor, hence default values
-  on every Firestore DTO field).
-- Logging: an injected `Logger` interface (`TimberLogger` in production,
-  `FakeLogger` in tests) — never a static logger (`Timber`, `android.util.Log`)
-  called directly in a class under test.
-  **Timber sits behind the interface**, used only inside `TimberLogger`
-  (fixed tag `So_Social`, else every log would be tagged `TimberLogger`).
-  The debug/release switch is **which Trees are planted** in
-  `SocialClubApp.onCreate()` (`DebugTree` in debug; `CrashlyticsTree` in
-  release, which forwards only warnings and errors to Crashlytics through
-  `ErrorMonitor` as breadcrumbs) — not `BuildConfig.DEBUG` checks in the
-  logger. See `specs/monitoring/`.
-- min SDK 26, target SDK 34, compile SDK 37. Toolchain (AGP, Kotlin, which
-  is built into AGP, KAPT through `com.android.legacy-kapt`): see
-  `gradle/libs.versions.toml`.
+- Single module `:app`. Packages: `core` (`Logger`, `runSuspendCatching`), `data`, `domain`, `ui` (the presentation layer: don't rename), `di`.
+- Keep domain and data free of `android.*` where easy (possible KMP phase, see `docs/decisions.md`). Single module: flag modularization if it comes up, don't do it early.
+- `ErrorMonitor` interface in `domain/monitoring`, Firebase implementation in `data/monitoring`.
+- MVVM: the ViewModel exposes `StateFlow`; Compose collects it with `collectAsStateWithLifecycle`.
+- Hilt, constructor injection everywhere. Only exceptions: `MainActivity` and `SocialClubApp` (Android constructs them).
+- `hiltViewModel()` comes from `hilt-lifecycle-viewmodel-compose`, not `hilt-navigation-compose`.
+- Repositories: interface + `Impl`, so tests can mock them. `@Singleton` wherever state is shared across ViewModels.
+- Navigation: Nav2 with type-safe `@Serializable` routes; no string routes, no Nav3.
+- Serialization: kotlinx.serialization for routes, GSON for RandomUser DTOs, Firestore `toObject()` for Firestore DTOs (default value on every field).
+- Images: Coil through `AppAvatar`; `Gender.toPlaceholderDrawable()` while a photo loads.
+- No local storage (Room was removed; adding it back is a new dependency).
 
-## Design system (`ui/theme/`, `ui/components/`)
-- Spacing: a `Spacing` object (`xs`/`sm`/`md`/`lg`/`xl`/`xxl`, `4.dp` to
-  `48.dp`) — always used instead of inline `.dp` literals in new code.
-- Every screen wraps content in `SocialClubTheme(dynamicColor = false) {
-  Surface(color = MaterialTheme.colorScheme.background) { ... } }` — a
-  `Surface` is required to actually paint the background color; without
-  it, `MaterialTheme` only makes colors *available*, it doesn't render one.
+## Data sources
+- RandomUser.me (Retrofit + GSON, `PersonDto` → `Person`): demo list/detail, unrelated to events. Don't conflate the two.
+- Firestore (`Attendee`, `Event`, `Registration`, `ContactRequest`, `Message`): the real app. Collections: `docs/data-model.md`.
+- Firebase Auth: email/password sign-in.
+- Icebreaker AI is a mock: `AiModule` binds `GenerateIcebreakerUseCase` to `MockGenerateIcebreakerUseCase`. No Anthropic API call.
+- Security rules live in the Firebase console only: no `firestore.rules` in the repo (follow-up: `specs/chat/tasks.md`).
 
-## Compose conventions
-- Every public Composable gets preview coverage using the shared
-  `@ThemePreviews` multi-preview annotation (light, dark, large font 200%,
-  dark + large font) — don't hand-write four separate `@Preview` blocks.
-- Feed realistic fake data in previews (real-looking names, a real
-  `https://randomuser.me/...` photo URL where relevant) — never empty
-  strings or placeholder text.
-- Merged semantics (`Modifier.semantics(mergeDescendants = true)`) +
-  `contentDescription = null` on purely decorative images +
-  `onClickLabel` for meaningful action announcements on interactive rows —
-  this app is meant to demonstrate real accessibility awareness, not just
-  pass a glance.
-- Stateful/stateless split on every screen: a `XyzScreen` (takes
-  `hiltViewModel()`, collects state) delegates to a `XyzContent` (takes
-  plain parameters, no Hilt) — previews and future tests target the
-  `Content` function, never the `Screen` function directly, since Hilt
-  can't resolve inside `@Preview`.
+## Identity and session
+- `currentAttendee` = the logged-in user; `guestAttendee` = any other attendee being viewed.
+- Firebase Auth UID (`AuthRepository.currentUserUid()`) for everything security rules check: contact requests, messages, `pairIdOf`.
+- `SessionManager` (`@Singleton`, no interface) holds `currentAttendee: StateFlow<Attendee?>`: the profile for display and queries.
+  ViewModels inject it; don't pass the current user's ID through route arguments.
+- ViewModels set session state; use cases only fetch and combine data.
+- Exception: logout clears the session in `AuthRepositoryImpl.logout()` (mark deliberate → clear session → `signOut()` last),
+  reused by the session-expired flow. See `specs/logout/plan.md`.
 
-## Testing conventions
-- JUnit4 + MockK + `kotlinx-coroutines-test`.
-- **Exception to "read `.value` after construction":** a `StateFlow` built
-  with `stateIn(..., WhileSubscribed(...), ...)` only runs its upstream while
-  something collects it. Reading `uiState.value` right after construction
-  stays `Loading` forever. Tests must collect it: Turbine
-  (`uiState.test { ... }`) or a `backgroundScope` collector on
-  `UnconfinedTestDispatcher(testScheduler)` that plays the Composable's role
-  (see `ChatViewModelTest.subscribe()`), then read `.value`.
-- Mock interfaces/use-case classes with MockK (`mockk<SomeRepository>()`,
-  `coEvery { mock.fn(any()) } returns ...` / `throws ...`), never concrete
-  classes. A hand-written fake (e.g. `FakePersonRepository`,
-  `FakeLogger`) is also a legitimate, used pattern for simpler interfaces —
-  both styles appear in this codebase deliberately, not inconsistently.
-- Test naming: natural-language backtick names describing the scenario and
-  expected outcome, e.g.
-  `` `when attendee is found, uiState becomes Success` ``  — not a rigid
-  given/when/then template.
-- `SavedStateHandle(mapOf("key" to value))` is how route-argument-driven
-  ViewModels are constructed in tests — no real Navigation/Hilt needed.
+## ViewModel loading (why: `docs/architecture.md`)
+- One-shot load: read the route argument from `SavedStateHandle`, load in `init{}`.
+- Real-time Firestore listener: `stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Loading)`, not `init{}`.
+- Exception, on purpose: `PersonDetailViewModel` takes a parameter + `LaunchedEffect(personId)` in the Screen.
 
-## How I want you to work with me
-1. Before writing non-trivial logic, briefly state the approach and
-   trade-offs (or ask what I'd try first) rather than defaulting straight
-   to a full solution — unless I explicitly say "just implement it."
-2. After writing non-trivial logic, add a short comment explaining *why*,
-   not just *what*.
-3. After a meaningful change, call out 1-2 edge cases or trade-offs worth
-   discussing in review.
-4. Don't introduce a new library or pattern without a one-line reason it's
-   the right tool here — every dependency should be justifiable.
-5. If something I ask for contradicts an existing, deliberate decision
-   documented above, say so explicitly before proceeding — don't silently
-   go along with a change that reverts a choice I made for a reason.
+## Logging and monitoring
+- Inject `Logger` (`TimberLogger` in production, `FakeLogger` in tests). Never call `Timber` or `android.util.Log` in a class under test.
+- Timber is used only inside `TimberLogger` (fixed tag `So_Social`).
+- Debug vs release = which Trees `SocialClubApp.onCreate()` plants (`DebugTree` / `CrashlyticsTree`), never `BuildConfig.DEBUG` checks.
+  `CrashlyticsTree` forwards only warnings and errors, through `ErrorMonitor`. See `specs/monitoring/`.
 
-## Spec-driven workflow (added for new features)
-New features are built spec-first. Each feature lives in `specs/<feature>/`:
+## UI conventions (design system: `docs/design-system.md`)
+- `Spacing` (`xs`…`xxl`) instead of inline `.dp` literals in new code.
+- Every screen: `SocialClubTheme(dynamicColor = false) { Surface(color = MaterialTheme.colorScheme.background) { ... } }`.
+- `XyzScreen` (`hiltViewModel()`, collects state) delegates to `XyzContent` (plain parameters); previews and tests target `Content`.
+- Every public Composable gets `@ThemePreviews` with realistic fake data (real names, `https://randomuser.me/...` photos).
+- Accessibility: `semantics(mergeDescendants = true)`, `contentDescription = null` on decorative images, `onClickLabel` on interactive rows.
 
-| File | Contains |
-|---|---|
-| `spec.md` | **What** and **why**: user story, acceptance criteria (AC1…), constraints (C1…), decisions with reasons, out of scope. No technology. |
-| `plan.md` | **How**: layers, classes, order of operations, alternatives rejected. Each decision points to an AC. |
-| `tasks.md` | Small test-first steps, each linked to an AC, with a checkbox. |
+## Testing conventions (why: `docs/testing.md`)
+- JUnit4 + MockK + `kotlinx-coroutines-test`. `MainDispatcherRule` uses `UnconfinedTestDispatcher`, not `StandardTestDispatcher`.
+- Default: assert `viewModel.uiState.value` right after construction. Turbine only to observe a stream (one-shot events, a use case's `Flow`).
+- `stateIn(WhileSubscribed)` state: collect it first (Turbine, or a `backgroundScope` collector as in `ChatViewModelTest.subscribe()`).
+- MockK on interfaces, never concrete classes; hand-written fakes are fine for simple interfaces.
+- Per ViewModel/use case: success, not-found/empty, exception → Error.
+- Assert the exact text the user sees, not just the state type. Domain exceptions: assert the type (+ meaningful properties), not the message, unless the message itself is the test subject.
+- Route-argument ViewModels: `SavedStateHandle(mapOf("key" to value))`.
+- Test names: natural-language backticks, e.g. `` `when attendee is found, uiState becomes Success` ``.
 
-1. Before writing code for a feature, read its `spec.md` and `plan.md`.
-2. Work on **one task at a time**, in the order of `tasks.md`.
-3. Never change a spec or plan decision silently. If the code needs something
-   the spec doesn't say, or contradicts it, stop and ask: the spec is updated
-   first, then the code. If a missing case is found, propose a new AC.
-4. If a spec/plan decision contradicts a convention documented in this file,
-   say so before implementing (same rule as point 5 above).
+## Spec-driven workflow
+- Each feature: `specs/<feature>/spec.md` (what/why, AC1…, C1…), `plan.md` (how), `tasks.md` (test-first steps).
+- Read `spec.md` and `plan.md` first. One task at a time, in `tasks.md` order.
+- Never change a spec or plan decision silently: stop and ask; the spec changes first, then the code. Missing case → propose a new AC.
+- Per task: 🔴 failing test → 🟢 minimum code → 🔵 refactor → run tests, tick the task, name the AC it satisfies.
+- Never modify an existing test to make it pass: explain and ask. No code that no test requires.
 
-## Test-first loop (per task)
-1. 🔴 Run the task's test and show that it fails.
-2. 🟢 Write the **minimum** code to make it pass.
-3. 🔵 Refactor with tests green.
-4. Run the tests, show the result, tick the task in `tasks.md`.
-
-- **Never modify an existing test to make it pass.** If a test looks wrong,
-  explain why and ask.
-- Don't write code that no test requires.
-- After each task, name the acceptance criterion it satisfies.
+## Rules for Claude Code
+1. Minimal change: only the files the task needs. An extra idea becomes a note, not code.
+   List the files first, then wait for my go.
+2. Clean Architecture: domain has no android.* imports; ui depends on
+   domain only (use cases or repository interfaces), never on data implementations or Firebase.
+   Known exception: SessionManager and DeliberateLogoutFlag (data/session) are injected in ViewModels.
+3. No new dependency or new pattern without asking me first, with a one-line reason.
+   Versions go in libs.versions.toml.
+4. Never run git commit or git push: I do it.
+5. For code changes, before saying a step is done: ./gradlew spotlessApply, then
+   ./gradlew testDebugUnitTest, then show me git diff --stat.
+6. Before non-trivial logic, state the approach and trade-offs first, unless I say
+   'just implement it'. If a request contradicts a decision in this file or a spec, say so first.
+7. After a change, comment the why on non-trivial logic and name 1-2 edge cases
+   or trade-offs.
