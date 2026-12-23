@@ -5,15 +5,10 @@ A personal Android portfolio app (event/people-matching: attendees register for
 events via a Firestore-backed system, look up their registrations by email, and
 browse/view other attendees at the same event). The goal is deliberate,
 well-reasoned engineering: decisions should be documented and defensible, not
-just functional. A future phase may add an iOS version via Kotlin Multiplatform
-(KMP), so when it's an easy choice, keep domain/data-layer code reasonably
-platform-agnostic (avoid `android.*` imports outside the presentation/DI layers
-when there's a straightforward alternative). Don't force this — just don't
-paint into a corner for phase 2.
+just functional.
 
 GitHub: https://github.com/YosrHammami22/SocialClub (`develop` branch is active
-work; `main`/`develop`/`feature/*` branching, currently on a secondary GitHub
-account due to an unresolved account-access issue on the original one).
+work; `main`/`develop`/`feature/*` branching).
 
 ## Two coexisting data sources — don't conflate them
 1. **RandomUser.me REST API** (`PeopleListScreen`/`PersonDetailScreen`) — a
@@ -21,15 +16,7 @@ account due to an unresolved account-access issue on the original one).
    event/attendee system. Retrofit + GSON, its own DTOs/mapper (`PersonDto` →
    `Person`).
 2. **Firestore** (`Attendee`, `Event`, `Registration`, `ContactRequest`,
-   `Message`) — the real app logic. Collections: `attendees` (doc ID = the
-   attendee's own ID), `events`, `registrations` (links the other two via
-   `personId`/`eventId` reference fields, not embedded data),
-   `contactRequests` (doc ID = `pairIdOf(authUidA, authUidB)`: the two
-   Firebase Auth UIDs sorted and joined by `_`, so either side finds the same
-   document), and `conversations/{pairId}/messages` (same `pairId` as the
-   contact request, so security rules can read the contact status from a
-   conversation ID; the parent `conversations/{pairId}` document isn't
-   written yet).
+   `Message`) — the real app logic.
    **Security rules live in the Firebase console only** — there is no
    `firestore.rules` in the repo yet, so they aren't versioned, reviewed or
    tested (follow-up, `specs/chat/tasks.md`).
@@ -57,36 +44,12 @@ attendee being viewed (event's guest list, or their detail screen).
   around interfaces (e.g. `AttendeeRepository` + `AttendeeRepositoryImpl`,
   `EventRepository`, `RegistrationRepository`) specifically so they can be
   swapped for mocks in tests. `@Singleton` scope matters wherever state must
-  be shared across ViewModels — a real bug happened when it was missing on a
-  repository binding, causing a cache to silently not be shared between the
-  list and detail screens; found via targeted logging, not guesswork.
-- Most ViewModels read their route argument via `SavedStateHandle` +
-  trigger loading in `init{}` (not `LaunchedEffect` in the Composable) —
-  this is deliberate: `init{}` runs exactly once per ViewModel instance, so
-  it's inherently rotation-safe with no extra guard needed. One
-  ViewModel, `PersonDetailViewModel`, still uses the more
-  "explicit/traceable" pattern (a parameter + `LaunchedEffect(personId)` in
-  the Screen; there's no manual already-loaded guard) where that
-  was chosen deliberately for traceability — both patterns are intentional,
-  not inconsistency.
-- **One-shot loads vs real-time listeners.** A one-shot load (fetch once,
-  show the result) uses `init{}` as above. A real-time Firestore listener
-  (e.g. `ChatViewModel.uiState`) is exposed with
-  `stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Loading)`
-  instead: the listener only runs while the screen collects it, closes 5 s
-  after the screen stops observing (app in background → no reads wasted),
-  and survives a rotation without re-subscribing. `init{}` would keep the
-  listener open until the ViewModel is cleared. Both patterns are
-  intentional.
+  be shared across ViewModels.
 - **`SessionManager`** (`@Singleton`, no interface needed) holds
   `currentAttendee: StateFlow<Attendee?>` — the one piece of genuinely
   app-wide state the app manages itself (the signed-in identity is owned by
   Firebase Auth, see below). Any ViewModel injects it directly rather than threading
-  the current user's ID through navigation route arguments. This was a
-  deliberate simplification after first trying to share it via navigation
-  route arguments and via a shared-ViewModel-across-back-stack-entries
-  technique — both work, but were more ceremony than this app-wide need
-  justified.
+  the current user's ID through navigation route arguments.
 - **Current user identity: two sources, two jobs.** Anything checked by
   Firestore security rules (contact requests, messages, `pairIdOf`) uses the
   **Firebase Auth UID**, read through `AuthRepository.currentUserUid()` —
@@ -106,8 +69,7 @@ attendee being viewed (event's guest list, or their detail screen).
   session) must reuse the exact same steps. See `specs/logout/plan.md`.
 - Navigation: **Jetpack Navigation Compose (Nav2)**, not Nav3 — type-safe
   routes via `@Serializable` objects/data classes (Nav2 2.8+), not string
-  routes. Deliberate choice given Nav3's bigger conceptual shift and this
-  project's timeline; awareness of Nav3 exists but no migration planned.
+  routes.
 - Networking: Retrofit + GSON for RandomUser. The Icebreaker AI feature is
   currently a mock: `AiModule` binds `GenerateIcebreakerUseCase` to
   `MockGenerateIcebreakerUseCase` (fixed text after a 1 s delay). No
@@ -128,8 +90,7 @@ attendee being viewed (event's guest list, or their detail screen).
   on every Firestore DTO field).
 - Logging: an injected `Logger` interface (`TimberLogger` in production,
   `FakeLogger` in tests) — never a static logger (`Timber`, `android.util.Log`)
-  called directly in a class under test; this was a deliberate refactor after
-  a static logger caused "Log not mocked" crashes in JVM unit tests.
+  called directly in a class under test.
   **Timber sits behind the interface**, used only inside `TimberLogger`
   (fixed tag `So_Social`, else every log would be tagged `TimberLogger`).
   The debug/release switch is **which Trees are planted** in
@@ -142,32 +103,8 @@ attendee being viewed (event's guest list, or their detail screen).
   `gradle/libs.versions.toml`.
 
 ## Design system (`ui/theme/`, `ui/components/`)
-- Color: Material 3 tonal palette generated via the Material Theme Builder
-  (warm amber/coral seed, not a generic blue/purple) — `dynamicColor` is
-  explicitly set to `false` in `SocialClubTheme`, since Android 12+'s
-  wallpaper-derived dynamic color would otherwise silently override the
-  deliberate palette.
-- Typography: two bundled Google Fonts (not downloadable-fonts/
-  `fonts_certs.xml` — bundled `.ttf` files in `res/font/`, simpler and no
-  Play Services runtime dependency): **Sora** (SemiBold/Bold only) for
-  display/headline/title roles, **Manrope** for body/label roles. Applied
-  via `baseline.someStyle.copy(fontFamily = ...)`, preserving Material 3's
-  default sizes/spacing per role while only swapping the font.
 - Spacing: a `Spacing` object (`xs`/`sm`/`md`/`lg`/`xl`/`xxl`, `4.dp` to
   `48.dp`) — always used instead of inline `.dp` literals in new code.
-- Shapes: `AppShapes` (Material 3 `Shapes`), plus a dedicated
-  `TextFieldTopRoundedShape` (rounded top corners, square bottom) matching
-  Material 3's actual filled-TextField spec — not just a uniform
-  `RoundedCornerShape` applied blindly.
-- Reusable components in `ui/components/`: `AppPrimaryButton` /
-  `AppSecondaryButton` (with an `isLoading` spinner state),
-  `AppTextField` (filled style, theme-driven colors, bundles its own error
-  message), `AppAvatar` (photo-or-initials), `AppCard` (flat, zero
-  elevation, tonal `surfaceContainer` background — matches a soft, flat
-  reference aesthetic, not Material's default drop-shadow card), and
-  semantic text wrappers `TitleText` / `SubtitleText` / `BodyText` /
-  `CaptionText` / `LabelText` / `ErrorText` (each a fixed style+color
-  combo, so a design change is made once, not re-decided per screen).
 - Every screen wraps content in `SocialClubTheme(dynamicColor = false) {
   Surface(color = MaterialTheme.colorScheme.background) { ... } }` — a
   `Surface` is required to actually paint the background color; without
@@ -192,15 +129,7 @@ attendee being viewed (event's guest list, or their detail screen).
   can't resolve inside `@Preview`.
 
 ## Testing conventions
-- JUnit4 + MockK + `kotlinx-coroutines-test`. **Turbine only where it's
-  needed**: for `StateFlow` UI state, plain `viewModel.uiState.value`
-  assertions after construction stay the default (most ViewModels trigger
-  their load in `init{}`, so construction alone is enough to assert
-  against). Turbine (`flow.test { awaitItem() / awaitError() }`) is used
-  when a test must observe a stream itself: one-shot events
-  (`AttendeeDetailViewModel.errorEvent`), or a cold `Flow` returned by a
-  use case that must forward items unchanged or fail with an error
-  (`ObserveMessagesUseCase`).
+- JUnit4 + MockK + `kotlinx-coroutines-test`.
 - **Exception to "read `.value` after construction":** a `StateFlow` built
   with `stateIn(..., WhileSubscribed(...), ...)` only runs its upstream while
   something collects it. Reading `uiState.value` right after construction
@@ -208,11 +137,6 @@ attendee being viewed (event's guest list, or their detail screen).
   (`uiState.test { ... }`) or a `backgroundScope` collector on
   `UnconfinedTestDispatcher(testScheduler)` that plays the Composable's role
   (see `ChatViewModelTest.subscribe()`), then read `.value`.
-- `MainDispatcherRule` (in the shared test source set) swaps
-  `Dispatchers.Main` for a test dispatcher around every test —
-  **`UnconfinedTestDispatcher`** specifically (not `StandardTestDispatcher`),
-  chosen because ViewModel `init{}`-triggered coroutines need to complete
-  before the very next line of the test reads `uiState.value`.
 - Mock interfaces/use-case classes with MockK (`mockk<SomeRepository>()`,
   `coEvery { mock.fn(any()) } returns ...` / `throws ...`), never concrete
   classes. A hand-written fake (e.g. `FakePersonRepository`,
@@ -222,17 +146,6 @@ attendee being viewed (event's guest list, or their detail screen).
   expected outcome, e.g.
   `` `when attendee is found, uiState becomes Success` ``  — not a rigid
   given/when/then template.
-- Coverage target per ViewModel/use case: success path, a genuine
-  not-found/empty case, and an exception → Error-state case, with
-  assertions on the *specific* content of the state (exact message string),
-  not just its type — a type-only assertion (`state is Error`) would pass
-  even with the wrong error message and hide a real bug.
-  This applies to text the user sees. Domain exceptions (e.g.
-  `ChatException`) are asserted by **type** (plus meaningful properties
-  such as `MessageTooLong.max`), not by their message text: that text is
-  never shown (the ViewModel maps errors to its own strings), so asserting
-  it only makes tests brittle. Exception: a test whose subject *is* the
-  message (e.g. `ChatExceptionTest`).
 - `SavedStateHandle(mapOf("key" to value))` is how route-argument-driven
   ViewModels are constructed in tests — no real Navigation/Hilt needed.
 
